@@ -14,7 +14,7 @@ layoffs-tracker = "layoffs_tracker.cli:main"
 [dependency-groups]
 dev = [
     "apache-airflow==3.2.2",
-    "apache-airflow-providers-cncf-kubernetes==10.17.1",
+    "apache-airflow-providers-cncf-kubernetes==11.1.0",
     "mypy>=1.13",
     "pre-commit>=4.0",
     "pytest>=8.3",
