@@ -30,12 +30,14 @@ on the page before go-live.
 ```bash
 curl -sfL https://get.k3s.io | sh -
 mkdir -p ~/.kube && sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config && sudo chown "$USER": ~/.kube/config
+echo 'export KUBECONFIG=~/.kube/config' >> ~/.bashrc && export KUBECONFIG=~/.kube/config
 sudo snap install helm --classic
 kubectl get nodes   # one node, Ready
 uname -m            # x86_64: the image is built for linux/amd64
 ```
 
-k3s brings its own containerd, local-path storage and metrics-server; the existing Docker is
+k3s's bundled `kubectl` reads the root-only `/etc/rancher/k3s/k3s.yaml` unless `KUBECONFIG` is
+set, hence the export. k3s brings its own containerd, local-path storage and metrics-server; the existing Docker is
 untouched.
 
 ## 2. Namespace, work volume, repo checkout
