@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -346,7 +346,7 @@ wheels = [
 
 [[package]]
 name = "apache-airflow-providers-cncf-kubernetes"
-version = "10.17.1"
+version = "11.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiofiles" },
@@ -358,9 +358,9 @@ dependencies = [
     { name = "kubernetes-asyncio" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cb/7d/91f10d478344896bf8f147d71bc8ba293775110fe0e95e03f438b8b2269e/apache_airflow_providers_cncf_kubernetes-10.17.1.tar.gz", hash = "sha256:8b8122ec7c18c0fa7530d67e89a83fe28c33820562dc1983cf134da8ac17d21e", size = 474135, upload-time = "2026-05-23T12:32:22.116Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5f/18/ffb065dda682dca36ff8a2775826f229664347a9ca8e1924aac95de3e130/apache_airflow_providers_cncf_kubernetes-11.1.0.tar.gz", hash = "sha256:104e7074d801f5e94984c2a54be167541148088a19543ca6d15504439d9b70e2", size = 570452, upload-time = "2026-11-23T19:16:44.511Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b5/b3/fa8a96fcb0cba016e68096e289a2aa366fc28a561ce05027126dcc468366/apache_airflow_providers_cncf_kubernetes-10.17.1-py3-none-any.whl", hash = "sha256:145080dec202add179e1952ed743bf330279316c51d07e734e37676db6fb278b", size = 174829, upload-time = "2026-05-23T12:31:16.779Z" },
+    { url = "https://files.pythonhosted.org/packages/dc/b1/c1e5ce0a5c148eb0340420a9eaac1a0f3d5308a85398195bff4ba1a8418e/apache_airflow_providers_cncf_kubernetes-11.1.0-py3-none-any.whl", hash = "sha256:80eb65a5717e4f5c1257dbf09205b0f95ea3e5eed09dee37fb9c253a2a293e65", size = 210003, upload-time = "2026-11-23T19:16:16.564Z" },
 ]
 
 [[package]]
@@ -1670,9 +1670,10 @@ wheels = [
 
 [[package]]
 name = "kubernetes"
-version = "35.0.0"
+version = "36.0.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
+    { name = "aiohttp" },
     { name = "certifi" },
     { name = "durationpy" },
     { name = "python-dateutil" },
@@ -1683,9 +1684,9 @@ dependencies = [
     { name = "urllib3" },
     { name = "websocket-client" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2c/8f/85bf51ad4150f64e8c665daf0d9dfe9787ae92005efb9a4d1cba592bd79d/kubernetes-35.0.0.tar.gz", hash = "sha256:3d00d344944239821458b9efd484d6df9f011da367ecb155dadf9513f05f09ee", size = 1094642, upload-time = "2026-01-16T01:05:27.76Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ca/57/b07b96353f902aa1bdbe00e878e3a12a137977d03a962479785576aa8ec9/kubernetes-36.0.3.tar.gz", hash = "sha256:36993ed25ce59b789c9341473a228fcf268504a2fec7c2b2b1531d73072e5ce7", size = 2337528, upload-time = "2026-07-13T20:38:12.128Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0c/70/05b685ea2dffcb2adbf3cdcea5d8865b7bc66f67249084cf845012a0ff13/kubernetes-35.0.0-py2.py3-none-any.whl", hash = "sha256:39e2b33b46e5834ef6c3985ebfe2047ab39135d41de51ce7641a7ca5b372a13d", size = 2017602, upload-time = "2026-01-16T01:05:25.991Z" },
+    { url = "https://files.pythonhosted.org/packages/5b/30/a96d47df739689ac0001ade0afefc16e3b477fc2fb426b568515fdc8afce/kubernetes-36.0.3-py2.py3-none-any.whl", hash = "sha256:8fde9241c4b298e6374a069dcf728359b4e72c2fb29489a975ba4e1c047cf10f", size = 4618066, upload-time = "2026-07-13T20:38:10.172Z" },
 ]
 
 [[package]]
@@ -1731,7 +1732,7 @@ requires-dist = [{ name = "polars", specifier = ">=2.1.0" }]
 [package.metadata.requires-dev]
 dev = [
     { name = "apache-airflow", specifier = "==3.2.2" },
-    { name = "apache-airflow-providers-cncf-kubernetes", specifier = "==10.17.1" },
+    { name = "apache-airflow-providers-cncf-kubernetes", specifier = "==11.1.0" },
     { name = "mypy", specifier = ">=1.13" },
     { name = "pre-commit", specifier = ">=4.0" },
     { name = "pytest", specifier = ">=8.3" },
