@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "generated_at": "2026-11-15T03:52:19Z",
- "data_through": "2026-09",
+ "generated_at": "2026-12-01T18:11:40Z",
+ "data_through": "2026-10",
  "method_switch": "2026-10",
  "sources": {
   "sec_phrases": [
@@ -9,7 +9,7 @@
    "\"Exit or Disposal Activities\""
   ],
   "jev_model": "jev-1.13.0",
-  "kadoa_sha": "c6d594a283c96059f32ec2ec6d44790d3b41d55f",
+  "kadoa_sha": "8a0b56518b55c41989c4457d3b74ac3ea3fda230",
   "warn_states": [
    "AK",
    "AL",
@@ -410,6 +410,10 @@
   {
    "month": "2026-09",
    "filings": 20
+  },
+  {
+   "month": "2026-10",
+   "filings": 21
   }
  ],
  "ai_quarterly": [
@@ -691,6 +695,15 @@
    "unresolved": 0,
    "share_low": 0.1429,
    "share_high": 0.1429
+  },
+  {
+   "quarter": "2026Q4",
+   "method": "jev",
+   "total": 21,
+   "ai_true": 1,
+   "unresolved": 1,
+   "share_low": 0.0476,
+   "share_high": 0.0952
   }
  ],
  "ai_yearly": [
@@ -765,6 +778,15 @@
    "unresolved": 0,
    "share_low": 0.1699,
    "share_high": 0.1699
+  },
+  {
+   "year": 2026,
+   "method": "jev",
+   "total": 21,
+   "ai_true": 1,
+   "unresolved": 1,
+   "share_low": 0.0476,
+   "share_high": 0.0952
   }
  ],
  "warn_monthly": [
@@ -860,8 +882,8 @@
   },
   {
    "month": "2020-04",
-   "notices": 3759,
-   "workers": 415039,
+   "notices": 3758,
+   "workers": 414940,
    "notices_missing_workers": 20
   },
   {
@@ -1052,26 +1074,26 @@
   },
   {
    "month": "2022-12",
-   "notices": 168,
-   "workers": 12926,
+   "notices": 167,
+   "workers": 12924,
    "notices_missing_workers": 3
   },
   {
    "month": "2023-01",
-   "notices": 301,
-   "workers": 28564,
+   "notices": 300,
+   "workers": 28560,
    "notices_missing_workers": 2
   },
   {
    "month": "2023-02",
-   "notices": 232,
-   "workers": 21513,
+   "notices": 229,
+   "workers": 21370,
    "notices_missing_workers": 1
   },
   {
    "month": "2023-03",
    "notices": 220,
-   "workers": 21795,
+   "workers": 21974,
    "notices_missing_workers": 3
   },
   {
@@ -1088,15 +1110,15 @@
   },
   {
    "month": "2023-06",
-   "notices": 225,
-   "workers": 16452,
+   "notices": 224,
+   "workers": 16451,
    "notices_missing_workers": 2
   },
   {
    "month": "2023-07",
-   "notices": 223,
-   "workers": 39102,
-   "notices_missing_workers": 3
+   "notices": 213,
+   "workers": 37969,
+   "notices_missing_workers": 4
   },
   {
    "month": "2023-08",
@@ -1106,8 +1128,8 @@
   },
   {
    "month": "2023-09",
-   "notices": 201,
-   "workers": 17492,
+   "notices": 200,
+   "workers": 17612,
    "notices_missing_workers": 5
   },
   {
@@ -1118,14 +1140,14 @@
   },
   {
    "month": "2023-11",
-   "notices": 236,
-   "workers": 16529,
+   "notices": 235,
+   "workers": 16477,
    "notices_missing_workers": 2
   },
   {
    "month": "2023-12",
-   "notices": 230,
-   "workers": 12017,
+   "notices": 228,
+   "workers": 11925,
    "notices_missing_workers": 0
   },
   {
@@ -1148,44 +1170,44 @@
   },
   {
    "month": "2024-04",
-   "notices": 357,
-   "workers": 27080,
+   "notices": 358,
+   "workers": 27773,
    "notices_missing_workers": 1
   },
   {
    "month": "2024-05",
-   "notices": 253,
-   "workers": 29132,
+   "notices": 254,
+   "workers": 29226,
    "notices_missing_workers": 3
   },
   {
    "month": "2024-06",
-   "notices": 207,
-   "workers": 21244,
+   "notices": 209,
+   "workers": 21435,
    "notices_missing_workers": 0
   },
   {
    "month": "2024-07",
-   "notices": 225,
-   "workers": 15070,
+   "notices": 224,
+   "workers": 14911,
    "notices_missing_workers": 1
   },
   {
    "month": "2024-08",
-   "notices": 174,
-   "workers": 14876,
+   "notices": 178,
+   "workers": 15277,
    "notices_missing_workers": 2
   },
   {
    "month": "2024-09",
-   "notices": 188,
-   "workers": 19860,
+   "notices": 189,
+   "workers": 19861,
    "notices_missing_workers": 2
   },
   {
    "month": "2024-10",
-   "notices": 227,
-   "workers": 19553,
+   "notices": 228,
+   "workers": 19632,
    "notices_missing_workers": 2
   },
   {
@@ -1196,8 +1218,8 @@
   },
   {
    "month": "2024-12",
-   "notices": 184,
-   "workers": 14650,
+   "notices": 188,
+   "workers": 15937,
    "notices_missing_workers": 2
   },
   {
@@ -1208,14 +1230,14 @@
   },
   {
    "month": "2025-02",
-   "notices": 284,
-   "workers": 25713,
+   "notices": 286,
+   "workers": 26838,
    "notices_missing_workers": 2
   },
   {
    "month": "2025-03",
-   "notices": 257,
-   "workers": 21263,
+   "notices": 258,
+   "workers": 21264,
    "notices_missing_workers": 0
   },
   {
@@ -1226,8 +1248,8 @@
   },
   {
    "month": "2025-05",
-   "notices": 283,
-   "workers": 23945,
+   "notices": 285,
+   "workers": 24164,
    "notices_missing_workers": 2
   },
   {
@@ -1238,56 +1260,56 @@
   },
   {
    "month": "2025-07",
-   "notices": 406,
-   "workers": 25467,
+   "notices": 412,
+   "workers": 25749,
    "notices_missing_workers": 2
   },
   {
    "month": "2025-08",
-   "notices": 241,
-   "workers": 14328,
+   "notices": 243,
+   "workers": 14690,
    "notices_missing_workers": 1
   },
   {
    "month": "2025-09",
    "notices": 239,
-   "workers": 27679,
+   "workers": 27986,
    "notices_missing_workers": 3
   },
   {
    "month": "2025-10",
-   "notices": 443,
-   "workers": 43330,
+   "notices": 444,
+   "workers": 43393,
    "notices_missing_workers": 4
   },
   {
    "month": "2025-11",
-   "notices": 272,
-   "workers": 20204,
+   "notices": 275,
+   "workers": 20358,
    "notices_missing_workers": 1
   },
   {
    "month": "2025-12",
-   "notices": 138,
-   "workers": 10163,
+   "notices": 137,
+   "workers": 10072,
    "notices_missing_workers": 3
   },
   {
    "month": "2026-01",
-   "notices": 277,
-   "workers": 27965,
+   "notices": 279,
+   "workers": 28123,
    "notices_missing_workers": 3
   },
   {
    "month": "2026-02",
-   "notices": 285,
-   "workers": 21960,
+   "notices": 287,
+   "workers": 22053,
    "notices_missing_workers": 2
   },
   {
    "month": "2026-03",
-   "notices": 280,
-   "workers": 16256,
+   "notices": 283,
+   "workers": 16439,
    "notices_missing_workers": 2
   },
   {
@@ -1298,14 +1320,14 @@
   },
   {
    "month": "2026-05",
-   "notices": 232,
-   "workers": 30247,
+   "notices": 236,
+   "workers": 31707,
    "notices_missing_workers": 1
   },
   {
    "month": "2026-06",
-   "notices": 303,
-   "workers": 14784,
+   "notices": 304,
+   "workers": 14789,
    "notices_missing_workers": 1
   },
   {
@@ -1316,15 +1338,21 @@
   },
   {
    "month": "2026-08",
-   "notices": 220,
-   "workers": 19597,
-   "notices_missing_workers": 2
+   "notices": 225,
+   "workers": 19932,
+   "notices_missing_workers": 3
   },
   {
    "month": "2026-09",
-   "notices": 274,
-   "workers": 30733,
+   "notices": 279,
+   "workers": 31188,
    "notices_missing_workers": 1
+  },
+  {
+   "month": "2026-10",
+   "notices": 211,
+   "workers": 20660,
+   "notices_missing_workers": 2
   }
  ]
 }
