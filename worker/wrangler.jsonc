@@ -1,0 +1,19 @@
+{
+  // Question log for the layoffs tracker's ask box (design §4). Deploy steps: README.md.
+  "name": "ask-log",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "vars": { "ALLOWED_ORIGIN": "https://tanner-k.github.io" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ask-log",
+      // Replace with the id `wrangler d1 create ask-log` prints, then commit it.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
+  "triggers": { "crons": ["17 4 * * *"] }
+  // Secret, not committed: LOG_READ_TOKEN (`wrangler secret put LOG_READ_TOKEN`).
+}

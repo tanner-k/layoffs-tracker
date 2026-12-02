@@ -43,3 +43,4 @@ __pycache__/
 scripts/embed_reference/node_modules
 worker/node_modules
 worker/.wrangler
+worker/.dev.vars
