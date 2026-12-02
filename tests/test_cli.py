@@ -9,6 +9,7 @@ import pytest
 from layoffs_tracker import cli
 from layoffs_tracker.cli import main
 from layoffs_tracker.months import METHOD_SWITCH
+from layoffs_tracker.seed import write_seed
 from tests.fakes import FakeFetcher, FakeTransport, hit
 from tests.gitrepo import commit_count, make_origin
 from tests.test_label import filing_doc
@@ -35,7 +36,9 @@ def test_seed_writes_the_history(tmp_path: Path) -> None:
 @pytest.fixture
 def pipeline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
     """A local 'origin' holding the seed, and fakes for SEC, Jev and Kadoa."""
-    seed = Path("data/filings.parquet").read_bytes()
+    # The frozen paper history, not data/filings.parquet, which gains real months each run.
+    write_seed(tmp_path / "seed.parquet")
+    seed = (tmp_path / "seed.parquet").read_bytes()
     bare = make_origin(tmp_path, {"data/filings.parquet": seed})
     docs = {"a-1": "We will cut 300 employees as AI tools take over.", "a-2": "We cut 40 jobs."}
     hits = [hit("a-1", "2026-10-02"), hit("a-2", "2026-10-09")]
