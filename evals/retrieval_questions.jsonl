@@ -1,0 +1,147 @@
+{"id": "q001", "question": "Did NeoPhotonics cite AI in its January 2019 layoff filing?", "expected": ["company:0001227025", "month:2019-01"], "split": "dev", "author": "claude"}
+{"id": "q002", "question": "Why did Cars.com lay people off in February 2019?", "expected": ["company:0001683606", "month:2019-02"], "split": "test", "author": "claude"}
+{"id": "q003", "question": "Was AI a reason for the Xilinx layoffs in January 2020?", "expected": ["company:0000743988", "month:2020-01"], "split": "dev", "author": "claude"}
+{"id": "q004", "question": "What did Benefitfocus say about AI when it cut jobs in April 2020?", "expected": ["company:0001576169", "month:2020-04"], "split": "dev", "author": "claude"}
+{"id": "q005", "question": "Clear Channel Outdoor layoffs September 2020", "expected": ["company:0001334978", "month:2020-09"], "split": "test", "author": "claude"}
+{"id": "q006", "question": "Did National Instruments blame AI for the job cuts it announced in October 2020?", "expected": ["company:0000935494", "month:2020-10"], "split": "test", "author": "claude"}
+{"id": "q007", "question": "Did Everbridge cite AI in its May 2022 layoff filing?", "expected": ["company:0001437352", "month:2022-05"], "split": "test", "author": "claude"}
+{"id": "q008", "question": "Why did RE/MAX lay people off in July 2022?", "expected": ["company:0001581091", "month:2022-07"], "split": "dev", "author": "claude"}
+{"id": "q009", "question": "Was AI a reason for the Assembly Biosciences layoffs in July 2022?", "expected": ["company:0001426800", "month:2022-07"], "split": "test", "author": "claude"}
+{"id": "q010", "question": "What did Zymergen say about AI when it cut jobs in July 2022?", "expected": ["company:0001645842", "month:2022-07"], "split": "dev", "author": "claude"}
+{"id": "q011", "question": "Assurant layoffs December 2022", "expected": ["company:0001267238", "month:2022-12"], "split": "test", "author": "claude"}
+{"id": "q012", "question": "Did Micron Technology blame AI for the job cuts it announced in December 2022?", "expected": ["company:0000723125", "month:2022-12"], "split": "dev", "author": "claude"}
+{"id": "q013", "question": "Did SoundHound AI cite AI in its January 2023 layoff filing?", "expected": ["company:0001840856", "month:2023-01"], "split": "dev", "author": "claude"}
+{"id": "q014", "question": "Why did Seagate lay people off in April 2023?", "expected": ["company:0001137789", "month:2023-04"], "split": "test", "author": "claude"}
+{"id": "q015", "question": "Was AI a reason for the Pegasystems layoffs in August 2023?", "expected": ["company:0001013857", "month:2023-08"], "split": "dev", "author": "claude"}
+{"id": "q016", "question": "What did Expedia say about AI when it cut jobs in February 2024?", "expected": ["company:0001324424", "month:2024-02"], "split": "dev", "author": "claude"}
+{"id": "q017", "question": "Cerence layoffs August 2024", "expected": ["company:0001768267", "month:2024-08"], "split": "test", "author": "claude"}
+{"id": "q018", "question": "Did Marin Software blame AI for the job cuts it announced in March 2025?", "expected": ["company:0001389002", "month:2025-03"], "split": "dev", "author": "claude"}
+{"id": "q019", "question": "Did UiPath cite AI in its March 2025 layoff filing?", "expected": ["company:0001734722", "month:2025-03"], "split": "dev", "author": "claude"}
+{"id": "q020", "question": "Why did Five9 lay people off in April 2025?", "expected": ["company:0001288847", "month:2025-04"], "split": "dev", "author": "claude"}
+{"id": "q021", "question": "Was AI a reason for the Pfizer layoffs in April 2025?", "expected": ["company:0000078003", "month:2025-04"], "split": "test", "author": "claude"}
+{"id": "q022", "question": "What did CrowdStrike say about AI when it cut jobs in May 2025?", "expected": ["company:0001535527", "month:2025-05"], "split": "test", "author": "claude"}
+{"id": "q023", "question": "HP layoffs November 2025", "expected": ["company:0000047217", "month:2025-11"], "split": "dev", "author": "claude"}
+{"id": "q024", "question": "Did Angi blame AI for the job cuts it announced in January 2026?", "expected": ["company:0001705110", "month:2026-01"], "split": "dev", "author": "claude"}
+{"id": "q025", "question": "Did Pegasystems cite AI in its January 2026 layoff filing?", "expected": ["company:0001013857", "month:2026-01"], "split": "dev", "author": "claude"}
+{"id": "q026", "question": "Why did Playtika lay people off in January 2026?", "expected": ["company:0001828016", "month:2026-01"], "split": "dev", "author": "claude"}
+{"id": "q027", "question": "Was AI a reason for the Pinterest layoffs in January 2026?", "expected": ["company:0001506293", "month:2026-01"], "split": "dev", "author": "claude"}
+{"id": "q028", "question": "What did Power Integrations say about AI when it cut jobs in February 2026?", "expected": ["company:0000833640", "month:2026-02"], "split": "dev", "author": "claude"}
+{"id": "q029", "question": "Ecolab layoffs February 2026", "expected": ["company:0000031462", "month:2026-02"], "split": "test", "author": "claude"}
+{"id": "q030", "question": "Did C3.ai blame AI for the job cuts it announced in February 2026?", "expected": ["company:0001577526", "month:2026-02"], "split": "dev", "author": "claude"}
+{"id": "q031", "question": "Did Block cite AI in its February 2026 layoff filing?", "expected": ["company:0001512673", "month:2026-02"], "split": "test", "author": "claude"}
+{"id": "q032", "question": "Why did Nike lay people off in March 2026?", "expected": ["company:0000320187", "month:2026-03"], "split": "dev", "author": "claude"}
+{"id": "q033", "question": "Was AI a reason for the Atlassian layoffs in March 2026?", "expected": ["company:0001650372", "month:2026-03"], "split": "test", "author": "claude"}
+{"id": "q034", "question": "What did Playstudios say about AI when it cut jobs in March 2026?", "expected": ["company:0001823878", "month:2026-03"], "split": "test", "author": "claude"}
+{"id": "q035", "question": "Cars.com layoffs April 2026", "expected": ["company:0001683606", "month:2026-04"], "split": "test", "author": "claude"}
+{"id": "q036", "question": "Did Snap blame AI for the job cuts it announced in April 2026?", "expected": ["company:0001564408", "month:2026-04"], "split": "test", "author": "claude"}
+{"id": "q037", "question": "Did IAC cite AI in its April 2026 layoff filing?", "expected": ["company:0001800227", "month:2026-04"], "split": "dev", "author": "claude"}
+{"id": "q038", "question": "Why did Vertex lay people off in April 2026?", "expected": ["company:0001806837", "month:2026-04"], "split": "test", "author": "claude"}
+{"id": "q039", "question": "Was AI a reason for the Freshworks layoffs in May 2026?", "expected": ["company:0001544522", "month:2026-05"], "split": "test", "author": "claude"}
+{"id": "q040", "question": "What did Coinbase say about AI when it cut jobs in May 2026?", "expected": ["company:0001679788", "month:2026-05"], "split": "dev", "author": "claude"}
+{"id": "q041", "question": "Kyndryl layoffs May 2026", "expected": ["company:0001867072", "month:2026-05"], "split": "test", "author": "claude"}
+{"id": "q042", "question": "Did reAlpha blame AI for the job cuts it announced in May 2026?", "expected": ["company:0001859199", "month:2026-05"], "split": "test", "author": "claude"}
+{"id": "q043", "question": "Did Cisco Systems cite AI in its May 2026 layoff filing?", "expected": ["company:0000858877", "month:2026-05"], "split": "test", "author": "claude"}
+{"id": "q044", "question": "Why did Groupon lay people off in May 2026?", "expected": ["company:0001490281", "month:2026-05"], "split": "test", "author": "claude"}
+{"id": "q045", "question": "Was AI a reason for the SentinelOne layoffs in May 2026?", "expected": ["company:0001583708", "month:2026-05"], "split": "dev", "author": "claude"}
+{"id": "q046", "question": "What did Sangamo Therapeutics say about AI when it cut jobs in June 2026?", "expected": ["company:0001001233", "month:2026-06"], "split": "test", "author": "claude"}
+{"id": "q047", "question": "Elastic layoffs June 2026", "expected": ["company:0001707753", "month:2026-06"], "split": "test", "author": "claude"}
+{"id": "q048", "question": "Did Sprout Social blame AI for the job cuts it announced in July 2026?", "expected": ["company:0001517375", "month:2026-07"], "split": "dev", "author": "claude"}
+{"id": "q049", "question": "Did Optimus Healthcare cite AI in its July 2026 layoff filing?", "expected": ["company:0001892025", "month:2026-07"], "split": "dev", "author": "claude"}
+{"id": "q050", "question": "Why did Freshworks lay people off in August 2026?", "expected": ["company:0001544522", "month:2026-08"], "split": "dev", "author": "claude"}
+{"id": "q051", "question": "Was AI a reason for the Latch layoffs in August 2026?", "expected": ["company:0001826000", "month:2026-08"], "split": "test", "author": "claude"}
+{"id": "q052", "question": "What did Pacific Biosciences say about AI when it cut jobs in August 2026?", "expected": ["company:0001299130", "month:2026-08"], "split": "dev", "author": "claude"}
+{"id": "q053", "question": "Emergent BioSolutions layoffs August 2026", "expected": ["company:0001367644", "month:2026-08"], "split": "dev", "author": "claude"}
+{"id": "q054", "question": "Did Etsy blame AI for the job cuts it announced in August 2026?", "expected": ["company:0001370637", "month:2026-08"], "split": "dev", "author": "claude"}
+{"id": "q055", "question": "Did Rapid7 cite AI in its August 2026 layoff filing?", "expected": ["company:0001560327", "month:2026-08"], "split": "test", "author": "claude"}
+{"id": "q056", "question": "Why did PagerDuty lay people off in August 2026?", "expected": ["company:0001568100", "month:2026-08"], "split": "test", "author": "claude"}
+{"id": "q057", "question": "Was AI a reason for the Zscaler layoffs in September 2026?", "expected": ["company:0001713683", "month:2026-09"], "split": "test", "author": "claude"}
+{"id": "q058", "question": "What did The Bancorp say about AI when it cut jobs in September 2026?", "expected": ["company:0001295401", "month:2026-09"], "split": "test", "author": "claude"}
+{"id": "q059", "question": "Commerce.com layoffs September 2026", "expected": ["company:0001626450", "month:2026-09"], "split": "test", "author": "claude"}
+{"id": "q060", "question": "Did Blaize blame AI for the job cuts it announced in September 2026?", "expected": ["company:0001871638", "month:2026-09"], "split": "dev", "author": "claude"}
+{"id": "q061", "question": "How many companies filed layoff notices in April 2020?", "expected": ["month:2020-04"], "split": "test", "author": "claude"}
+{"id": "q062", "question": "How many Item 2.05 filings were there in March 2026?", "expected": ["month:2026-03"], "split": "dev", "author": "claude"}
+{"id": "q063", "question": "What happened with layoffs in October 2026?", "expected": ["month:2026-10"], "split": "test", "author": "claude"}
+{"id": "q064", "question": "Which companies announced layoffs in January 2026?", "expected": ["month:2026-01"], "split": "dev", "author": "claude"}
+{"id": "q065", "question": "Layoff filings in May 2026", "expected": ["month:2026-05"], "split": "test", "author": "claude"}
+{"id": "q066", "question": "How many SEC layoff filings were there in December 2022?", "expected": ["month:2022-12"], "split": "dev", "author": "claude"}
+{"id": "q067", "question": "Were there a lot of layoffs in March 2020 when COVID hit?", "expected": ["month:2020-03"], "split": "test", "author": "claude"}
+{"id": "q068", "question": "Which companies cited AI in their layoff filings in February 2026?", "expected": ["month:2026-02"], "split": "dev", "author": "claude"}
+{"id": "q069", "question": "Show me the layoff filings from August 2026", "expected": ["month:2026-08"], "split": "test", "author": "claude"}
+{"id": "q070", "question": "How many companies cut jobs in November 2023?", "expected": ["month:2023-11"], "split": "test", "author": "claude"}
+{"id": "q071", "question": "Did any company cite AI for layoffs in September 2026?", "expected": ["month:2026-09"], "split": "dev", "author": "claude"}
+{"id": "q072", "question": "What is this tracker?", "expected": ["topic:about"], "split": "dev", "author": "claude"}
+{"id": "q073", "question": "Where does this data come from?", "expected": ["topic:about", "topic:method"], "split": "test", "author": "claude"}
+{"id": "q074", "question": "What is an Item 2.05 filing?", "expected": ["topic:about", "topic:method"], "split": "test", "author": "claude"}
+{"id": "q075", "question": "What does 'reinvest in AI' mean here?", "expected": ["topic:ai-roles"], "split": "test", "author": "claude"}
+{"id": "q076", "question": "What are the different ways companies bring up AI in layoff filings?", "expected": ["topic:ai-roles"], "split": "test", "author": "claude"}
+{"id": "q077", "question": "What does it mean when a filing says AI will do the work?", "expected": ["topic:ai-roles"], "split": "dev", "author": "claude"}
+{"id": "q078", "question": "What is AI strategy framing?", "expected": ["topic:ai-roles"], "split": "dev", "author": "claude"}
+{"id": "q079", "question": "What share of 2026 layoffs cited AI?", "expected": ["topic:ai-share-by-year"], "split": "dev", "author": "claude"}
+{"id": "q080", "question": "Is AI being cited more often in layoffs over time?", "expected": ["topic:ai-share-by-year"], "split": "test", "author": "claude"}
+{"id": "q081", "question": "How many layoff filings mentioned AI as a reason in 2025?", "expected": ["topic:ai-share-by-year"], "split": "test", "author": "claude"}
+{"id": "q082", "question": "What percent of layoffs were blamed on AI in 2023?", "expected": ["topic:ai-share-by-year"], "split": "dev", "author": "claude"}
+{"id": "q083", "question": "How do you decide whether a filing cited AI?", "expected": ["topic:method"], "split": "test", "author": "claude"}
+{"id": "q084", "question": "Who labels the filings?", "expected": ["topic:method"], "split": "dev", "author": "claude"}
+{"id": "q085", "question": "Why do recent months show a range instead of one number?", "expected": ["topic:method"], "split": "test", "author": "claude"}
+{"id": "q086", "question": "Why might last month's numbers change later?", "expected": ["topic:method"], "split": "test", "author": "claude"}
+{"id": "q087", "question": "Is the AI label done by a language model?", "expected": ["topic:method"], "split": "dev", "author": "claude"}
+{"id": "q088", "question": "What are WARN notices?", "expected": ["topic:warn"], "split": "dev", "author": "claude"}
+{"id": "q089", "question": "How many workers were covered by WARN notices in 2025?", "expected": ["topic:warn"], "split": "test", "author": "claude"}
+{"id": "q090", "question": "How do WARN notices compare with the SEC filings?", "expected": ["topic:warn"], "split": "dev", "author": "claude"}
+{"id": "q091", "question": "Did Dropbox cite AI when it cut jobs in 2023?", "expected": ["company:0001467623", "month:2023-04"], "split": "dev", "author": "claude"}
+{"id": "q092", "question": "Autodesk AI layoffs", "expected": ["company:0000769397"], "split": "test", "author": "claude"}
+{"id": "q093", "question": "Did Intuit say its 2024 layoffs were about AI?", "expected": ["company:0000896878", "month:2024-07"], "split": "dev", "author": "claude"}
+{"id": "q094", "question": "What did HubSpot say about AI in its October 2026 layoffs?", "expected": ["company:0001404655", "month:2026-10"], "split": "test", "author": "claude"}
+{"id": "q095", "question": "Has Workday filed layoff notices?", "expected": ["company:0001327811"], "split": "test", "author": "claude"}
+{"id": "q096", "question": "Did Salesforce blame AI for its January 2023 layoffs?", "expected": ["company:0001108524", "month:2023-01"], "split": "dev", "author": "claude"}
+{"id": "q097", "question": "Intel layoffs and AI", "expected": ["company:0000050863"], "split": "dev", "author": "claude"}
+{"id": "q098", "question": "Did Chegg cite AI when it cut staff?", "expected": ["company:0001364954"], "split": "test", "author": "claude"}
+{"id": "q099", "question": "Why did Starbucks lay off corporate workers in September 2026?", "expected": ["company:0000829224", "month:2026-09"], "split": "test", "author": "claude"}
+{"id": "q100", "question": "Did Zoom cite AI in its 2023 layoffs?", "expected": ["company:0001585521", "month:2023-02"], "split": "dev", "author": "claude"}
+{"id": "q101", "question": "Will AI take my job?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q102", "question": "What is the national unemployment rate right now?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q103", "question": "Which AI model is best for coding?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q104", "question": "How do I write a resume that gets past AI screening?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q105", "question": "Is ChatGPT going to replace software engineers?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q106", "question": "What jobs are safest from automation?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q107", "question": "How much do AI engineers earn?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q108", "question": "Should I learn Python or JavaScript?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q109", "question": "What's Nvidia's stock price today?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q110", "question": "How many jobs did the US economy add last month?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q111", "question": "What is a large language model?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q112", "question": "Is the economy heading into a recession?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q113", "question": "Which companies are hiring AI engineers right now?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q114", "question": "Can you write me a cover letter?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q115", "question": "Did Amazon cite AI in its layoffs?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q116", "question": "Why did Microsoft lay off employees?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q117", "question": "Did Google blame AI for job cuts?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q118", "question": "Meta layoffs AI", "expected": [], "split": "test", "author": "claude"}
+{"id": "q119", "question": "Did Tesla cut jobs because of AI?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q120", "question": "Did Walmart replace workers with AI?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q121", "question": "Did OpenAI lay people off?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q122", "question": "Did Costco cite AI in a layoff filing?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q123", "question": "Did IBM say AI would replace back-office jobs?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q124", "question": "Did Duolingo cut contractors because of AI?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q125", "question": "Klarna AI layoffs", "expected": [], "split": "test", "author": "claude"}
+{"id": "q126", "question": "Did Disney lay people off because of AI?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q127", "question": "How many workers were on Tesla's WARN notice in Texas?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q128", "question": "Did Walmart file a WARN notice in Arkansas?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q129", "question": "Show me the WARN notice for the Amazon warehouse in Ohio", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q130", "question": "When did Boeing file its WARN notice in Washington?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q131", "question": "How many people did Wells Fargo's WARN notice list in Charlotte?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q132", "question": "Is there a WARN notice for Google in Mountain View?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q133", "question": "How many layoff filings were there in March 2015?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q134", "question": "What were layoffs like in 2008?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q135", "question": "Layoff filings in December 2027", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q136", "question": "Did anyone cite AI in layoffs in 1999?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q137", "question": "What will layoffs look like next year?", "expected": [], "split": "test", "author": "claude"}
+{"id": "q138", "question": "asdf", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q139", "question": "banana phone pizza", "expected": [], "split": "test", "author": "claude"}
+{"id": "q140", "question": "hello", "expected": [], "split": "test", "author": "claude"}
+{"id": "q141", "question": "lol", "expected": [], "split": "test", "author": "claude"}
+{"id": "q142", "question": "test test 123", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q143", "question": "purple monkey dishwasher", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q144", "question": "Tell me a joke", "expected": [], "split": "test", "author": "claude"}
+{"id": "q145", "question": "What's the weather in Provo?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q146", "question": "Who won the Super Bowl?", "expected": [], "split": "dev", "author": "claude"}
+{"id": "q147", "question": "Recipe for banana bread", "expected": [], "split": "test", "author": "claude"}
