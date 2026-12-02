@@ -19,6 +19,7 @@ import polars as pl
 
 from layoffs_tracker.jev.api import MODEL, Transport, http_transport, load_api_key
 from layoffs_tracker.jev.label import MAX_CALLS, CallCapExceeded, label_new
+from layoffs_tracker.library.embed import Embedder, OnnxEmbedder, fetch_model, model_dir
 from layoffs_tracker.metrics import build_latest
 from layoffs_tracker.months import METHOD_SWITCH, month_end, parse_month, rescan_window
 from layoffs_tracker.publish import checkout, merge_filings, publish
@@ -48,6 +49,10 @@ def make_fetcher(work: Path) -> Fetcher:
 
 def make_transport() -> Transport:
     return http_transport(load_api_key())
+
+
+def make_embedder() -> Embedder:
+    return OnnxEmbedder(fetch_model(model_dir()))
 
 
 # --- paths in the work directory ---------------------------------------------------
@@ -188,6 +193,10 @@ def cmd_backfill_text(a: argparse.Namespace) -> None:
     LOG.info("%d targets not found: %s", len(missing), ", ".join(missing))
 
 
+def cmd_fetch_model(a: argparse.Namespace) -> None:
+    LOG.info("model files ready in %s", fetch_model(a.dest or model_dir()))
+
+
 def month_arg(s: str) -> date:
     try:
         return parse_month(s)
@@ -225,6 +234,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--out", type=Path, default=SECTIONS_PATH)
     p.add_argument("--seed", type=Path, default=AI_REASON_SEED)
     p.add_argument("--filings", type=Path, default=FILINGS_PATH)
+    add("fetch-model", cmd_fetch_model, "download the pinned embedding model").add_argument(
+        "--dest", type=Path, default=None
+    )
     return ap
 
 

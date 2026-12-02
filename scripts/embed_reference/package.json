@@ -1,0 +1,9 @@
+{
+  "name": "embed-reference",
+  "private": true,
+  "type": "module",
+  "description": "Writes tests/fixtures/embed_reference.json with the browser's embedding library.",
+  "dependencies": {
+    "@huggingface/transformers": "3.8.1"
+  }
+}

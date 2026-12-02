@@ -40,3 +40,6 @@ __pycache__/
 # Tool caches
 .eslintcache
 .prettiercache
+scripts/embed_reference/node_modules
+worker/node_modules
+worker/.wrangler
