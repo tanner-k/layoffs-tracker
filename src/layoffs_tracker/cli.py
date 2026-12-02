@@ -11,6 +11,7 @@ import json
 import logging
 import os
 from collections.abc import Callable, Sequence
+from dataclasses import asdict
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -19,7 +20,27 @@ import polars as pl
 
 from layoffs_tracker.jev.api import MODEL, Transport, http_transport, load_api_key
 from layoffs_tracker.jev.label import MAX_CALLS, CallCapExceeded, label_new
-from layoffs_tracker.library.embed import Embedder, OnnxEmbedder, fetch_model, model_dir
+from layoffs_tracker.library.embed import (
+    LIBRARY_DIR,
+    MODEL_REVISION,
+    Embedder,
+    OnnxEmbedder,
+    build_library,
+    fetch_model,
+    model_dir,
+    read_index,
+)
+from layoffs_tracker.library.retrieve import (
+    PASS_BAR,
+    QUESTIONS,
+    RESULTS_DIR,
+    THRESHOLD,
+    load_questions,
+    match,
+    read_aliases,
+    score,
+    tune_threshold,
+)
 from layoffs_tracker.metrics import build_latest
 from layoffs_tracker.months import METHOD_SWITCH, month_end, parse_month, rescan_window
 from layoffs_tracker.publish import checkout, merge_filings, publish
@@ -197,6 +218,70 @@ def cmd_fetch_model(a: argparse.Namespace) -> None:
     LOG.info("model files ready in %s", fetch_model(a.dest or model_dir()))
 
 
+def cmd_build_library(a: argparse.Namespace) -> None:
+    """Rebuild the report library from data/ in the working tree."""
+    data = FILINGS_PATH.parent
+    n = build_library(
+        pl.read_parquet(FILINGS_PATH),
+        pl.read_parquet(SECTIONS_PATH),
+        json.loads((data / "latest.json").read_text()),
+        make_embedder(),
+        a.out,
+        THRESHOLD,
+    )
+    LOG.info("wrote %d reports to %s", n, a.out)
+
+
+def cmd_eval_retrieval(a: argparse.Namespace) -> None:
+    """Score one split; --tune picks the threshold (dev only) and writes nothing."""
+    ids, vectors, threshold = read_index(a.library)
+    qs = [q for q in load_questions(QUESTIONS) if q.split == a.split]
+    qv = make_embedder().embed([q.question for q in qs])
+    aliases = read_aliases(a.library)
+    pairs = zip(qs, qv, strict=True)
+    matches = {q.id: match(q.question, v, ids, vectors, aliases) for q, v in pairs}
+    bar = json.loads(PASS_BAR.read_text())
+    if a.tune:
+        try:
+            threshold = tune_threshold(qs, matches, bar)
+        except ValueError as e:
+            raise SystemExit(f"{a.split}: {e}") from None
+    rates = score(qs, matches, threshold)
+    passes = (
+        rates.wrong_report <= bar["wrong_report_max"]
+        and rates.out_of_scope_shown <= bar["out_of_scope_shown_max"]
+    )
+    result = {
+        "split": a.split,
+        "threshold": threshold,
+        "passes_hard_bars": passes,
+        "rates": asdict(rates),
+        "bar": {
+            k: bar[k] for k in ("wrong_report_max", "in_scope_answer_min", "out_of_scope_shown_max")
+        },
+        "questions_sha256": bar["questions_sha256"],
+        "model_revision": MODEL_REVISION,
+    }
+    print(json.dumps(result, indent=2))
+    if a.tune:
+        return
+    rows = [
+        {
+            "id": q.id,
+            "question": q.question,
+            "expected": list(q.expected),
+            "top_report": matches[q.id][0],
+            "score": round(matches[q.id][1], 4),
+            "shown": matches[q.id][1] >= threshold,
+        }
+        for q in qs
+    ]
+    a.results.mkdir(parents=True, exist_ok=True)
+    out = a.results / f"retrieval-{a.split}-{date.today():%Y-%m-%d}.json"
+    out.write_text(json.dumps({**result, "questions": rows}, indent=2, ensure_ascii=False) + "\n")
+    LOG.info("wrote %s", out)
+
+
 def month_arg(s: str) -> date:
     try:
         return parse_month(s)
@@ -237,6 +322,14 @@ def parser() -> argparse.ArgumentParser:
     add("fetch-model", cmd_fetch_model, "download the pinned embedding model").add_argument(
         "--dest", type=Path, default=None
     )
+    p = add("build-library", cmd_build_library, "rebuild data/library: reports and index")
+    p.add_argument("--local", action="store_true", required=True, help="build from ./data")
+    p.add_argument("--out", type=Path, default=LIBRARY_DIR)
+    p = add("eval-retrieval", cmd_eval_retrieval, "score retrieval on one question split")
+    p.add_argument("--split", choices=("dev", "test"), required=True)
+    p.add_argument("--tune", action="store_true", help="pick the threshold; write nothing")
+    p.add_argument("--library", type=Path, default=LIBRARY_DIR)
+    p.add_argument("--results", type=Path, default=RESULTS_DIR)
     return ap
 
 

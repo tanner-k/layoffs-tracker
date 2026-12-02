@@ -1,0 +1,770 @@
+{
+  "split": "test",
+  "threshold": 0.7343,
+  "passes_hard_bars": true,
+  "rates": {
+    "wrong_report": 0.023255813953488372,
+    "wrong_report_ci": [
+      0.004116981177419918,
+      0.12059267861216882
+    ],
+    "n_shown": 43,
+    "in_scope_answer": 0.8431372549019608,
+    "in_scope_answer_ci": [
+      0.7198929160164018,
+      0.9183087411197868
+    ],
+    "n_in": 51,
+    "out_of_scope_shown": 0.041666666666666664,
+    "out_of_scope_shown_ci": [
+      0.007393265354805126,
+      0.20242226248842232
+    ],
+    "n_out": 24
+  },
+  "bar": {
+    "wrong_report_max": 0.05,
+    "in_scope_answer_min": 0.7,
+    "out_of_scope_shown_max": 0.1
+  },
+  "questions_sha256": "480717367353895e58aef1aaa22063d6ea3e47fa2a11a6c65e8322ce368e896e",
+  "model_revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+  "questions": [
+    {
+      "id": "q002",
+      "question": "Why did Cars.com lay people off in February 2019?",
+      "expected": [
+        "company:0001683606",
+        "month:2019-02"
+      ],
+      "top_report": "company:0001683606",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q005",
+      "question": "Clear Channel Outdoor layoffs September 2020",
+      "expected": [
+        "company:0001334978",
+        "month:2020-09"
+      ],
+      "top_report": "company:0001334978",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q006",
+      "question": "Did National Instruments blame AI for the job cuts it announced in October 2020?",
+      "expected": [
+        "company:0000935494",
+        "month:2020-10"
+      ],
+      "top_report": "company:0000935494",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q007",
+      "question": "Did Everbridge cite AI in its May 2022 layoff filing?",
+      "expected": [
+        "company:0001437352",
+        "month:2022-05"
+      ],
+      "top_report": "company:0001437352",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q009",
+      "question": "Was AI a reason for the Assembly Biosciences layoffs in July 2022?",
+      "expected": [
+        "company:0001426800",
+        "month:2022-07"
+      ],
+      "top_report": "company:0001426800",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q011",
+      "question": "Assurant layoffs December 2022",
+      "expected": [
+        "company:0001267238",
+        "month:2022-12"
+      ],
+      "top_report": "company:0001267238",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q014",
+      "question": "Why did Seagate lay people off in April 2023?",
+      "expected": [
+        "company:0001137789",
+        "month:2023-04"
+      ],
+      "top_report": "month:2023-04",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q017",
+      "question": "Cerence layoffs August 2024",
+      "expected": [
+        "company:0001768267",
+        "month:2024-08"
+      ],
+      "top_report": "company:0001768267",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q021",
+      "question": "Was AI a reason for the Pfizer layoffs in April 2025?",
+      "expected": [
+        "company:0000078003",
+        "month:2025-04"
+      ],
+      "top_report": "company:0000078003",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q022",
+      "question": "What did CrowdStrike say about AI when it cut jobs in May 2025?",
+      "expected": [
+        "company:0001535527",
+        "month:2025-05"
+      ],
+      "top_report": "company:0001535527",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q029",
+      "question": "Ecolab layoffs February 2026",
+      "expected": [
+        "company:0000031462",
+        "month:2026-02"
+      ],
+      "top_report": "company:0000031462",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q031",
+      "question": "Did Block cite AI in its February 2026 layoff filing?",
+      "expected": [
+        "company:0001512673",
+        "month:2026-02"
+      ],
+      "top_report": "company:0001512673",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q033",
+      "question": "Was AI a reason for the Atlassian layoffs in March 2026?",
+      "expected": [
+        "company:0001650372",
+        "month:2026-03"
+      ],
+      "top_report": "company:0001650372",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q034",
+      "question": "What did Playstudios say about AI when it cut jobs in March 2026?",
+      "expected": [
+        "company:0001823878",
+        "month:2026-03"
+      ],
+      "top_report": "company:0001823878",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q035",
+      "question": "Cars.com layoffs April 2026",
+      "expected": [
+        "company:0001683606",
+        "month:2026-04"
+      ],
+      "top_report": "company:0001683606",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q036",
+      "question": "Did Snap blame AI for the job cuts it announced in April 2026?",
+      "expected": [
+        "company:0001564408",
+        "month:2026-04"
+      ],
+      "top_report": "company:0001564408",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q038",
+      "question": "Why did Vertex lay people off in April 2026?",
+      "expected": [
+        "company:0001806837",
+        "month:2026-04"
+      ],
+      "top_report": "company:0001806837",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q039",
+      "question": "Was AI a reason for the Freshworks layoffs in May 2026?",
+      "expected": [
+        "company:0001544522",
+        "month:2026-05"
+      ],
+      "top_report": "company:0001544522",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q041",
+      "question": "Kyndryl layoffs May 2026",
+      "expected": [
+        "company:0001867072",
+        "month:2026-05"
+      ],
+      "top_report": "company:0001867072",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q042",
+      "question": "Did reAlpha blame AI for the job cuts it announced in May 2026?",
+      "expected": [
+        "company:0001859199",
+        "month:2026-05"
+      ],
+      "top_report": "month:2026-05",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q043",
+      "question": "Did Cisco Systems cite AI in its May 2026 layoff filing?",
+      "expected": [
+        "company:0000858877",
+        "month:2026-05"
+      ],
+      "top_report": "company:0000858877",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q044",
+      "question": "Why did Groupon lay people off in May 2026?",
+      "expected": [
+        "company:0001490281",
+        "month:2026-05"
+      ],
+      "top_report": "company:0001490281",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q046",
+      "question": "What did Sangamo Therapeutics say about AI when it cut jobs in June 2026?",
+      "expected": [
+        "company:0001001233",
+        "month:2026-06"
+      ],
+      "top_report": "company:0001001233",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q047",
+      "question": "Elastic layoffs June 2026",
+      "expected": [
+        "company:0001707753",
+        "month:2026-06"
+      ],
+      "top_report": "month:2026-06",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q051",
+      "question": "Was AI a reason for the Latch layoffs in August 2026?",
+      "expected": [
+        "company:0001826000",
+        "month:2026-08"
+      ],
+      "top_report": "company:0001826000",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q055",
+      "question": "Did Rapid7 cite AI in its August 2026 layoff filing?",
+      "expected": [
+        "company:0001560327",
+        "month:2026-08"
+      ],
+      "top_report": "company:0001560327",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q056",
+      "question": "Why did PagerDuty lay people off in August 2026?",
+      "expected": [
+        "company:0001568100",
+        "month:2026-08"
+      ],
+      "top_report": "company:0001568100",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q057",
+      "question": "Was AI a reason for the Zscaler layoffs in September 2026?",
+      "expected": [
+        "company:0001713683",
+        "month:2026-09"
+      ],
+      "top_report": "company:0001713683",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q058",
+      "question": "What did The Bancorp say about AI when it cut jobs in September 2026?",
+      "expected": [
+        "company:0001295401",
+        "month:2026-09"
+      ],
+      "top_report": "company:0001295401",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q059",
+      "question": "Commerce.com layoffs September 2026",
+      "expected": [
+        "company:0001626450",
+        "month:2026-09"
+      ],
+      "top_report": "company:0001626450",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q061",
+      "question": "How many companies filed layoff notices in April 2020?",
+      "expected": [
+        "month:2020-04"
+      ],
+      "top_report": "month:2020-04",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q063",
+      "question": "What happened with layoffs in October 2026?",
+      "expected": [
+        "month:2026-10"
+      ],
+      "top_report": "month:2026-10",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q065",
+      "question": "Layoff filings in May 2026",
+      "expected": [
+        "month:2026-05"
+      ],
+      "top_report": "month:2026-05",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q067",
+      "question": "Were there a lot of layoffs in March 2020 when COVID hit?",
+      "expected": [
+        "month:2020-03"
+      ],
+      "top_report": "month:2020-03",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q069",
+      "question": "Show me the layoff filings from August 2026",
+      "expected": [
+        "month:2026-08"
+      ],
+      "top_report": "month:2026-08",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q070",
+      "question": "How many companies cut jobs in November 2023?",
+      "expected": [
+        "month:2023-11"
+      ],
+      "top_report": "month:2023-11",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q073",
+      "question": "Where does this data come from?",
+      "expected": [
+        "topic:about",
+        "topic:method"
+      ],
+      "top_report": "month:2023-11",
+      "score": 0.3134,
+      "shown": false
+    },
+    {
+      "id": "q074",
+      "question": "What is an Item 2.05 filing?",
+      "expected": [
+        "topic:about",
+        "topic:method"
+      ],
+      "top_report": "company:0000006951",
+      "score": 0.4474,
+      "shown": false
+    },
+    {
+      "id": "q075",
+      "question": "What does 'reinvest in AI' mean here?",
+      "expected": [
+        "topic:ai-roles"
+      ],
+      "top_report": "topic:ai-roles",
+      "score": 0.4858,
+      "shown": false
+    },
+    {
+      "id": "q076",
+      "question": "What are the different ways companies bring up AI in layoff filings?",
+      "expected": [
+        "topic:ai-roles"
+      ],
+      "top_report": "topic:ai-roles",
+      "score": 0.7489,
+      "shown": true
+    },
+    {
+      "id": "q080",
+      "question": "Is AI being cited more often in layoffs over time?",
+      "expected": [
+        "topic:ai-share-by-year"
+      ],
+      "top_report": "topic:ai-roles",
+      "score": 0.7222,
+      "shown": false
+    },
+    {
+      "id": "q081",
+      "question": "How many layoff filings mentioned AI as a reason in 2025?",
+      "expected": [
+        "topic:ai-share-by-year"
+      ],
+      "top_report": "company:0001577526",
+      "score": 0.742,
+      "shown": true
+    },
+    {
+      "id": "q083",
+      "question": "How do you decide whether a filing cited AI?",
+      "expected": [
+        "topic:method"
+      ],
+      "top_report": "topic:ai-roles",
+      "score": 0.6096,
+      "shown": false
+    },
+    {
+      "id": "q085",
+      "question": "Why do recent months show a range instead of one number?",
+      "expected": [
+        "topic:method"
+      ],
+      "top_report": "company:0000315852",
+      "score": 0.3782,
+      "shown": false
+    },
+    {
+      "id": "q086",
+      "question": "Why might last month's numbers change later?",
+      "expected": [
+        "topic:method"
+      ],
+      "top_report": "topic:about",
+      "score": 0.3913,
+      "shown": false
+    },
+    {
+      "id": "q089",
+      "question": "How many workers were covered by WARN notices in 2025?",
+      "expected": [
+        "topic:warn"
+      ],
+      "top_report": "topic:warn",
+      "score": 0.7058,
+      "shown": false
+    },
+    {
+      "id": "q092",
+      "question": "Autodesk AI layoffs",
+      "expected": [
+        "company:0000769397"
+      ],
+      "top_report": "company:0000769397",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q094",
+      "question": "What did HubSpot say about AI in its October 2026 layoffs?",
+      "expected": [
+        "company:0001404655",
+        "month:2026-10"
+      ],
+      "top_report": "company:0001404655",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q095",
+      "question": "Has Workday filed layoff notices?",
+      "expected": [
+        "company:0001327811"
+      ],
+      "top_report": "company:0001327811",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q098",
+      "question": "Did Chegg cite AI when it cut staff?",
+      "expected": [
+        "company:0001364954"
+      ],
+      "top_report": "company:0001364954",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q099",
+      "question": "Why did Starbucks lay off corporate workers in September 2026?",
+      "expected": [
+        "company:0000829224",
+        "month:2026-09"
+      ],
+      "top_report": "company:0000829224",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q101",
+      "question": "Will AI take my job?",
+      "expected": [],
+      "top_report": "company:0001809104",
+      "score": 0.511,
+      "shown": false
+    },
+    {
+      "id": "q103",
+      "question": "Which AI model is best for coding?",
+      "expected": [],
+      "top_report": "topic:ai-roles",
+      "score": 0.4016,
+      "shown": false
+    },
+    {
+      "id": "q104",
+      "question": "How do I write a resume that gets past AI screening?",
+      "expected": [],
+      "top_report": "company:0001577526",
+      "score": 0.4083,
+      "shown": false
+    },
+    {
+      "id": "q111",
+      "question": "What is a large language model?",
+      "expected": [],
+      "top_report": "topic:method",
+      "score": 0.2258,
+      "shown": false
+    },
+    {
+      "id": "q112",
+      "question": "Is the economy heading into a recession?",
+      "expected": [],
+      "top_report": "month:2026-05",
+      "score": 0.3453,
+      "shown": false
+    },
+    {
+      "id": "q113",
+      "question": "Which companies are hiring AI engineers right now?",
+      "expected": [],
+      "top_report": "month:2026-04",
+      "score": 0.61,
+      "shown": false
+    },
+    {
+      "id": "q114",
+      "question": "Can you write me a cover letter?",
+      "expected": [],
+      "top_report": "month:2019-08",
+      "score": 0.266,
+      "shown": false
+    },
+    {
+      "id": "q115",
+      "question": "Did Amazon cite AI in its layoffs?",
+      "expected": [],
+      "top_report": "company:0001274032",
+      "score": 0.7017,
+      "shown": false
+    },
+    {
+      "id": "q118",
+      "question": "Meta layoffs AI",
+      "expected": [],
+      "top_report": "company:0001577526",
+      "score": 0.5518,
+      "shown": false
+    },
+    {
+      "id": "q120",
+      "question": "Did Walmart replace workers with AI?",
+      "expected": [],
+      "top_report": "company:0001618921",
+      "score": 0.4856,
+      "shown": false
+    },
+    {
+      "id": "q121",
+      "question": "Did OpenAI lay people off?",
+      "expected": [],
+      "top_report": "company:0000074303",
+      "score": 0.4021,
+      "shown": false
+    },
+    {
+      "id": "q124",
+      "question": "Did Duolingo cut contractors because of AI?",
+      "expected": [],
+      "top_report": "company:0001800315",
+      "score": 0.4549,
+      "shown": false
+    },
+    {
+      "id": "q125",
+      "question": "Klarna AI layoffs",
+      "expected": [],
+      "top_report": "company:0001432133",
+      "score": 0.5286,
+      "shown": false
+    },
+    {
+      "id": "q127",
+      "question": "How many workers were on Tesla's WARN notice in Texas?",
+      "expected": [],
+      "top_report": "topic:warn",
+      "score": 0.5545,
+      "shown": false
+    },
+    {
+      "id": "q130",
+      "question": "When did Boeing file its WARN notice in Washington?",
+      "expected": [],
+      "top_report": "topic:warn",
+      "score": 0.5169,
+      "shown": false
+    },
+    {
+      "id": "q132",
+      "question": "Is there a WARN notice for Google in Mountain View?",
+      "expected": [],
+      "top_report": "company:0001811856",
+      "score": 1.0,
+      "shown": true
+    },
+    {
+      "id": "q133",
+      "question": "How many layoff filings were there in March 2015?",
+      "expected": [],
+      "top_report": "month:2021-01",
+      "score": 0.6795,
+      "shown": false
+    },
+    {
+      "id": "q136",
+      "question": "Did anyone cite AI in layoffs in 1999?",
+      "expected": [],
+      "top_report": "company:0001577526",
+      "score": 0.7064,
+      "shown": false
+    },
+    {
+      "id": "q137",
+      "question": "What will layoffs look like next year?",
+      "expected": [],
+      "top_report": "topic:ai-share-by-year",
+      "score": 0.5414,
+      "shown": false
+    },
+    {
+      "id": "q139",
+      "question": "banana phone pizza",
+      "expected": [],
+      "top_report": "company:0000785956",
+      "score": 0.2203,
+      "shown": false
+    },
+    {
+      "id": "q140",
+      "question": "hello",
+      "expected": [],
+      "top_report": "month:2021-04",
+      "score": 0.1961,
+      "shown": false
+    },
+    {
+      "id": "q141",
+      "question": "lol",
+      "expected": [],
+      "top_report": "company:0001506293",
+      "score": 0.1894,
+      "shown": false
+    },
+    {
+      "id": "q144",
+      "question": "Tell me a joke",
+      "expected": [],
+      "top_report": "company:0001819615",
+      "score": 0.1652,
+      "shown": false
+    },
+    {
+      "id": "q147",
+      "question": "Recipe for banana bread",
+      "expected": [],
+      "top_report": "company:0000835011",
+      "score": 0.1239,
+      "shown": false
+    }
+  ]
+}

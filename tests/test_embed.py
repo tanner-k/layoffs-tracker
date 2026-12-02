@@ -75,7 +75,7 @@ def test_build_twice_is_byte_identical(tmp_path: Path, embedder: OnnxEmbedder) -
     for out in ("a", "b"):
         n = build_library(*real_data(), embedder, tmp_path / out, 0.5)
     assert n == len((tmp_path / "a" / "reports.jsonl").read_text().splitlines())
-    for f in ("reports.jsonl", "index.bin", "index.json"):
+    for f in ("reports.jsonl", "index.bin", "index.json", "aliases.json"):
         assert (tmp_path / "a" / f).read_bytes() == (tmp_path / "b" / f).read_bytes()
 
 

@@ -21,6 +21,7 @@ import onnxruntime as ort  # type: ignore[import-untyped]
 import polars as pl
 from tokenizers import Tokenizer
 
+from layoffs_tracker.library.exact import company_aliases
 from layoffs_tracker.library.reports import build_reports, write_reports
 
 MODEL_REPO = "Xenova/all-MiniLM-L6-v2"
@@ -39,6 +40,7 @@ MAX_TOKENS = 512
 VECTOR_DECIMALS = 4
 CACHE_DIR = Path.home() / ".cache" / "layoffs-tracker" / "model"
 LIBRARY_DIR = Path("data/library")
+ALIASES_FILE = "aliases.json"
 
 Vectors = npt.NDArray[np.float32]
 
@@ -144,10 +146,12 @@ def build_library(
     out_dir: Path,
     threshold: float,
 ) -> int:
-    """Write `reports.jsonl`, `index.bin` and `index.json`; return the report count."""
+    """Write `reports.jsonl`, `index.bin`, `index.json` and `aliases.json`; return the count."""
     reports = build_reports(filings, sections, latest)
     out_dir.mkdir(parents=True, exist_ok=True)
     write_reports(reports, out_dir / "reports.jsonl")
+    aliases = json.dumps(company_aliases(filings), sort_keys=True, ensure_ascii=False)
+    (out_dir / ALIASES_FILE).write_text(aliases + "\n", encoding="utf-8")
     vectors = embedder.embed([r.summary for r in reports])
     write_index([r.id for r in reports], vectors, out_dir, threshold)
     return len(reports)
