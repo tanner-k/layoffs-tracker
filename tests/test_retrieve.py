@@ -41,11 +41,22 @@ def test_top_match_takes_the_highest_dot_product() -> None:
 def test_an_exact_name_beats_the_embedding() -> None:
     ids = ["company:0000000001", "month:2026-03"]
     vecs = np.eye(2, 4, dtype=np.float32)
-    q_vec = np.array([0, 1, 0, 0], np.float32)
+    q_vec = np.array([0.6, 0.8, 0, 0], np.float32)  # nearest is the month; agrees with Acme
     aliases = {"acme widgets": "company:0000000001"}
     assert match("Did Acme Widgets cite AI?", q_vec, ids, vecs, aliases) == (ids[0], 1.0)
     best, sim = match("anything else", q_vec, ids, vecs, aliases)
-    assert best == "month:2026-03" and sim == pytest.approx(1.0)
+    assert best == "month:2026-03" and sim == pytest.approx(0.8)
+
+
+def test_an_exact_company_needs_the_embedding_to_agree() -> None:
+    ids = ["company:0000000001", "month:2026-03", "topic:about"]
+    vecs = np.eye(3, 4, dtype=np.float32)
+    aliases = {"view": "company:0000000001"}
+    far = np.array([0, 0, 1, 0], np.float32)  # similarity 0 to the company report
+    assert match("Can I view the data?", far, ids, vecs, aliases) == ("topic:about", 1.0)
+    assert match("Can I view March 2026?", far, ids, vecs, aliases) == ("month:2026-03", 1.0)
+    near = np.array([1, 0, 0, 0], np.float32)
+    assert match("Can I view the data?", near, ids, vecs, aliases) == ("company:0000000001", 1.0)
 
 
 def test_score_counts_wrong_shows_and_abstentions() -> None:

@@ -26,6 +26,7 @@ ROLE_WORDS: dict[str, str] = {
     "ai_strategy_framing": "AI-era strategy framing",
 }
 FORM = "8-K Item 2.05"
+METHOD_WORDS = {"paper_audited": "paper audit", "jev": "Jev"}
 
 Row = Mapping[str, Any]
 
@@ -96,11 +97,9 @@ def citations(rows: Iterable[Row], quotes: Mapping[str, list[str]]) -> tuple[Cit
 
 
 def filing_table(rows: Sequence[Row], with_company: bool) -> list[str]:
-    head = (
-        "| Company | Filed | Headcount | AI | Filing |"
-        if with_company
-        else ("| Filed | Headcount | AI | Filing |")
-    )
+    head = "| Filed | Headcount | AI | Method | Filing |"
+    if with_company:
+        head = "| Company " + head
     lines = [head, "|" + "---|" * head.count(" | ") + "---|"]
     for r in rows:
         filed = f"{month_words(r['file_date'])} ({r['file_date']:%Y-%m-%d})"
@@ -110,6 +109,7 @@ def filing_table(rows: Sequence[Row], with_company: bool) -> list[str]:
             filed,
             f"{r['headcount']:,}" if r["headcount"] is not None else "not stated",
             label_words(r["ai_reason"], r["ai_role"]),
+            METHOD_WORDS.get(r["label_method"], str(r["label_method"])),
             f"[{r['adsh']}]({edgar_index_url(r['cik'], r['adsh'])})",
         ]
         lines.append("| " + " | ".join([r["company"], *cells] if with_company else cells) + " |")
@@ -159,7 +159,18 @@ def company_reports(filings: pl.DataFrame, sections: pl.DataFrame) -> list[Repor
 
 
 # --- month reports -------------------------------------------------------------------
-def month_report(start: date, rows: Sequence[Row], quotes: Mapping[str, list[str]]) -> Report:
+def warn_line(warn: Row | None) -> str:
+    if warn is None:
+        return "No state WARN data for this month."
+    return (
+        f"State WARN notices this month: {warn['notices']:,} WARN notices covering "
+        f"{warn['workers']:,} workers (national series; context, not matched to these filings)."
+    )
+
+
+def month_report(
+    start: date, rows: Sequence[Row], quotes: Mapping[str, list[str]], warn: Row | None = None
+) -> Report:
     title = month_words(start)
     cited = [r for r in rows if r["ai_reason"]]
     unresolved = [r for r in rows if r["ai_reason"] is None]
@@ -178,7 +189,8 @@ def month_report(start: date, rows: Sequence[Row], quotes: Mapping[str, list[str
         if start >= METHOD_SWITCH
         else "Labels are the working paper's audited labels."
     )
-    body = [f"# {title}", "", method, ""] + filing_table(rows, with_company=True)
+    body = [f"# {title}", "", method, "", warn_line(warn), ""]
+    body += filing_table(rows, with_company=True)
     return Report(
         id=f"month:{start:%Y-%m}",
         kind="month",
@@ -196,12 +208,15 @@ def month_reports(
     """One report per month in `latest['sec_monthly']`, counting original filings only, as
     `metrics.build_latest` does."""
     quotes = quotes_by_adsh(sections)
+    warn = {w["month"]: w for w in latest["warn_monthly"]}
     orig = filings.filter(~pl.col("is_amendment")).sort("file_date", "adsh")
     out = []
     for m in latest["sec_monthly"]:
         start = parse_month(m["month"])
         rows = orig.filter(pl.col("file_date").is_between(start, month_end(start)))
-        out.append(month_report(start, list(rows.iter_rows(named=True)), quotes))
+        out.append(
+            month_report(start, list(rows.iter_rows(named=True)), quotes, warn.get(m["month"]))
+        )
     return out
 
 

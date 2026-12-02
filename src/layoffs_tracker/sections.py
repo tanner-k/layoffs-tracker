@@ -6,6 +6,7 @@ Text only: nothing here labels a filing. Labels come from `filings.parquet` (ADR
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
@@ -23,6 +24,12 @@ SECTIONS_SCHEMA: dict[str, pl.DataType] = {
     "quote_source": pl.Utf8(),  # "paper_evidence", "ai_sentences" or "none"
 }
 MAX_QUOTES = 3
+# Safe-harbor boilerplate names AI as a risk, not as a reason; never quote it.
+BOILERPLATE = re.compile(
+    r"forward-looking|safe harbor|actual results|risks and uncertainties|"
+    r"private securities litigation",
+    re.IGNORECASE,
+)
 ZSTD_LEVEL = 22  # keeps ~2.6M characters of SEC text near 560 KB
 FIRST_TARGET_YEAR = 2026
 
@@ -41,7 +48,9 @@ def is_verbatim(quote: str, *texts: str) -> bool:
 def ai_sentences(item_205: str, ex99: str, limit: int = MAX_QUOTES) -> list[str]:
     """The first `limit` sentences with an AI term, Item 2.05 before EX-99."""
     sentences = [*split_sentences(item_205), *split_sentences(ex99)]
-    hits = dict.fromkeys(s for s in sentences if sec.AI_TERMS.search(s))
+    hits = dict.fromkeys(
+        s for s in sentences if sec.AI_TERMS.search(s) and not BOILERPLATE.search(s)
+    )
     return list(hits)[:limit]
 
 

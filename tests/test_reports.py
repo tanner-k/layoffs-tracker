@@ -166,3 +166,24 @@ def test_reports_write_identical_bytes_twice(tmp_path: Path) -> None:
     assert (tmp_path / "a.jsonl").read_bytes() == (tmp_path / "b.jsonl").read_bytes()
     assert read_reports(tmp_path / "a.jsonl") == reports
     assert [r.id for r in reports] == sorted(r.id for r in reports)
+
+
+def test_company_rows_name_the_label_method() -> None:
+    filings, sections = frames(
+        [
+            filing("p-1", "Acme", date(2026, 3, 2), True, "ai_does_work"),
+            filing("j-1", "Acme", date(2026, 10, 2), None),
+        ],
+        {},
+    )
+    rows = [x for x in company_reports(filings, sections)[0].body_md.splitlines() if "-1](" in x]
+    assert "paper audit" in rows[0] and "Jev" in rows[1]
+
+
+def test_month_report_has_the_warn_national_count() -> None:
+    filings, sections, latest = real_data()
+    w = next(x for x in latest["warn_monthly"] if x["month"] == "2026-03")
+    r = next(x for x in month_reports(filings, sections, latest) if x.id == "month:2026-03")
+    assert (
+        f"{w['notices']:,} WARN notices" in r.body_md and f"{w['workers']:,} workers" in r.body_md
+    )

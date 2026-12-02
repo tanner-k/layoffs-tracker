@@ -121,3 +121,12 @@ def test_write_sections_is_byte_stable_and_round_trips(tmp_path: Path) -> None:
     write_sections(df, tmp_path / "b.parquet")
     assert (tmp_path / "a.parquet").read_bytes() == (tmp_path / "b.parquet").read_bytes()
     assert pl.read_parquet(tmp_path / "a.parquet").equals(df)
+
+
+def test_ai_sentences_skip_safe_harbor_boilerplate() -> None:
+    item = (
+        "This report contains forward-looking statements about AI. "
+        "Actual results may differ, including risks of automation. "
+        "We will use AI tools to handle intake."
+    )
+    assert ai_sentences(item, "") == ["We will use AI tools to handle intake."]

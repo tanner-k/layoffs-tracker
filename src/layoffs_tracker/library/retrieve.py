@@ -24,6 +24,9 @@ THRESHOLD = 0.7343  # `eval-retrieval --split dev --tune` on 2026-12-02 (0.73425
 # Dev may use only this share of each hard bar, so the threshold is not tuned to the edge of a
 # small dev split (23 out-of-scope questions) and then missed on test.
 TUNE_MARGIN = 0.5
+# An exact company-name hit counts only if the question is this close to that company's report,
+# so "Can I view the data?" does not show View, Inc. Set on dev and the review's negatives.
+CONFIRM_FLOOR = 0.5
 
 Match = tuple[str, float]
 
@@ -77,8 +80,14 @@ def match(
     vectors: Vectors,
     aliases: Mapping[str, str],
 ) -> Match:
-    """An exact company or month name scores 1.0; otherwise the nearest report."""
-    exact = exact_match(question, aliases, set(ids))
+    """An exact month, or an exact company the embedding agrees with, scores 1.0; otherwise
+    the nearest report."""
+    pos = {rid: i for i, rid in enumerate(ids)}
+
+    def agrees(rid: str) -> bool:
+        return float(vectors[pos[rid]] @ q) >= CONFIRM_FLOOR
+
+    exact = exact_match(question, aliases, pos.keys(), confirm=agrees)
     return (exact, 1.0) if exact else top_match(ids, vectors, q)
 
 

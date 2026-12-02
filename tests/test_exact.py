@@ -16,8 +16,13 @@ NAMES = {
     "0000000007": ["Acme Tools Inc"],
     "0000000008": ["Cars.com Inc."],
     "0000000009": ["Purple Innovation, Inc."],
+    "0000000010": ["ON Semiconductor Corp"],
+    "0000000011": ["Rent the Runway, Inc."],
+    "0000000012": ["First US Bancshares, Inc."],
+    "0000000013": ["The Bancorp, Inc."],
+    "0000000014": ["View, Inc."],
 }
-IDS = {f"company:{c}" for c in NAMES} | {"month:2026-03", "month:2023-01"}
+IDS = {f"company:{c}" for c in NAMES} | {"month:2026-03", "month:2023-01", "month:2025-10"}
 
 
 def aliases() -> dict[str, str]:
@@ -66,3 +71,29 @@ def test_no_exact_match_falls_through() -> None:
     assert exact_match("Compare March 2026 with January 2023", a, IDS) is None
     assert exact_match("Did Zoom cite AI?", a, IDS) is None
     assert exact_match("purple monkey dishwasher", a, IDS) is None
+
+
+def test_aliases_never_start_or_end_with_a_function_word() -> None:
+    a = aliases()
+    assert "on semiconductor" not in a and "rent the" not in a and "first us" not in a
+    assert a["rent the runway"] == "company:0000000011"
+    assert a["first us bancshares"] == "company:0000000012"
+    assert a["bancorp"] == "company:0000000013"  # a leading "the" is dropped
+
+
+def test_iso_month_needs_a_dash_in_the_question() -> None:
+    a = aliases()
+    assert exact_match("How many in 2025? 10 of them cited AI?", a, IDS) is None
+    assert exact_match("filings for 2025-10", a, IDS) == "month:2025-10"
+
+
+def test_an_unconfirmed_company_falls_back_to_the_month() -> None:
+    a, q = aliases(), "Can I view the data for March 2026?"
+    assert exact_match(q, a, IDS) == "company:0000000014"
+    assert exact_match(q, a, IDS, confirm=lambda rid: False) == "month:2026-03"
+
+
+def test_a_company_without_a_report_falls_back_to_the_month() -> None:
+    ids = IDS - {"company:0000000005"}
+    q = "Did Salesforce blame AI for its January 2023 layoffs?"
+    assert exact_match(q, aliases(), ids) == "month:2023-01"
