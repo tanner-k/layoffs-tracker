@@ -10,12 +10,21 @@ from layoffs_tracker import cli
 from layoffs_tracker.cli import main
 from layoffs_tracker.months import METHOD_SWITCH
 from layoffs_tracker.seed import write_seed
-from tests.fakes import FakeFetcher, FakeTransport, hit
+from tests.fakes import FakeEmbedder, FakeFetcher, FakeTransport, hit
 from tests.gitrepo import commit_count, make_origin
 from tests.test_label import filing_doc
 from tests.test_warn import fixture_notices
 
-STEPS = ("checkout", "fetch-sec", "label", "fetch-warn", "build-metrics", "publish", "seed")
+STEPS = (
+    "checkout",
+    "fetch-sec",
+    "label",
+    "fetch-warn",
+    "build-metrics",
+    "build-library",
+    "publish",
+    "seed",
+)
 SHA = "c" * 40
 
 
@@ -56,6 +65,7 @@ def pipeline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Pat
 
     monkeypatch.setattr(cli, "make_fetcher", fake_fetcher)
     monkeypatch.setattr(cli, "make_transport", lambda: FakeTransport())
+    monkeypatch.setattr(cli, "make_embedder", FakeEmbedder)
     monkeypatch.setattr(cli, "latest_sha", lambda: SHA)
     monkeypatch.setattr(cli, "download", fake_download)
     return bare, tmp_path / "work"
@@ -68,6 +78,7 @@ def run_month(bare: Path, work: Path, month: str) -> None:
     main(["label", *w])
     main(["fetch-warn", *w])
     main(["build-metrics", *w, "--run-month", month])
+    main(["build-library", *w])
     main(["publish", *w])
 
 
@@ -82,11 +93,19 @@ def test_pipeline_publishes_once_and_reruns_are_no_ops(pipeline: tuple[Path, Pat
     assert oct_rows["adsh"].to_list() == ["a-1", "a-2"]
     assert oct_rows["ai_reason"].to_list() == [True, False]
     assert filings.height == 2219
+    data = work / "repo" / "data"
+    sections = pl.read_parquet(data / "sections.parquet")
+    assert sections["adsh"].to_list() == ["a-1", "a-2"]
+    assert sections.filter(pl.col("adsh") == "a-1")["quote_source"].item() == "ai_sentences"
+    index = json.loads((data / "library" / "index.json").read_text())
+    assert "company:0000012345" in index["ids"] and index["count"] == len(index["ids"])
+    library = {f.name: f.read_bytes() for f in (data / "library").iterdir()}
 
     run_month(bare, work, "2026-10")  # an Airflow retry or a catch-up overlap
     assert commit_count(bare) == 2
     again = pl.read_parquet(work / "repo" / "data" / "filings.parquet")
     assert again.equals(filings)
+    assert {f.name: f.read_bytes() for f in (data / "library").iterdir()} == library
 
 
 def test_rerunning_an_older_month_keeps_data_through(pipeline: tuple[Path, Path]) -> None:

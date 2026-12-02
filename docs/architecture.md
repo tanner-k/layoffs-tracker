@@ -23,11 +23,13 @@ flowchart LR
 ### `src/layoffs_tracker/`
 One CLI, `layoffs-tracker <step> --work DIR`, a subcommand per DAG task. `sec.py` searches
 and extracts Item 2.05 filings; `jev/` labels new ones (AI question only); `warn.py` builds the
-national WARN series; `metrics.py` writes `latest.json`; `publish.py` merges and pushes;
+national WARN series; `metrics.py` writes `latest.json`; `sections.py` stores filing text and quotes;
+`library/` builds the ask box's reports, exact-match aliases and embedding index;
+`publish.py` merges and pushes;
 `seed.py` rebuilds the paper's history.
 
 ### `dags/`
-`layoffs_monthly`: six KubernetesPodOperator tasks, 09:00 America/Denver on the 3rd.
+`layoffs_monthly`: seven KubernetesPodOperator tasks, 09:00 America/Denver on the 3rd.
 
 ### `infra/`
 Helm values (chart 1.22.0, Airflow 3.2.2), the namespace and volume, and the server runbook.

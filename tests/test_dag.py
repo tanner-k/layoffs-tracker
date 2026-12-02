@@ -13,7 +13,15 @@ import pytest
 from airflow.dag_processing.dagbag import DagBag
 
 DAGS = Path(__file__).resolve().parents[1] / "dags"
-STEPS = ["checkout", "fetch_sec", "label", "fetch_warn", "build_metrics", "publish"]
+STEPS = [
+    "checkout",
+    "fetch_sec",
+    "label",
+    "fetch_warn",
+    "build_metrics",
+    "build_library",
+    "publish",
+]
 IMAGE = "ghcr.io/tanner-k/layoffs-tracker:main"
 
 
@@ -69,6 +77,7 @@ def test_secrets_reach_only_the_steps_that_need_them(dag: Any) -> None:
         "label": ["SEC_USER_AGENT", "TYPESAFE_API_KEY"],
         "fetch_warn": [],
         "build_metrics": [],
+        "build_library": ["SEC_USER_AGENT"],  # cache misses only
         "publish": [],
     }
     assert all(not t.env_from for t in dag.tasks)
@@ -150,6 +159,7 @@ def test_success_alert_after_a_full_run(dag: Any, sent: list[Any]) -> None:
     (req,) = sent
     assert req.get_header("Title") == "Layoffs tracker: 2026-10 done"
     assert req.get_header("Priority") == "2"
+    assert b"All seven steps succeeded." in req.data
 
 
 def test_alert_without_url_is_skipped(dag: Any, monkeypatch: pytest.MonkeyPatch) -> None:

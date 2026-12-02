@@ -51,6 +51,7 @@ from layoffs_tracker.sections import (
     SECTIONS_SCHEMA,
     backfill_targets,
     build_sections,
+    listings_from,
     merge_sections,
     write_sections,
 )
@@ -219,17 +220,33 @@ def cmd_fetch_model(a: argparse.Namespace) -> None:
 
 
 def cmd_build_library(a: argparse.Namespace) -> None:
-    """Rebuild the report library from data/ in the working tree."""
-    data = FILINGS_PATH.parent
+    """Add new filings' text to sections.parquet, then rebuild the report library.
+
+    --work: the pipeline's checkout; new filings come from the fetch-sec step, and their
+    text from the SEC cache (SEC_USER_AGENT covers cache misses). --local: ./data as is.
+    """
+    data = FILINGS_PATH.parent if a.local else repo(a.work) / "data"
+    sections_path = data / SECTIONS_PATH.name
+    sections = (
+        pl.read_parquet(sections_path)
+        if sections_path.exists()
+        else pl.DataFrame(schema=SECTIONS_SCHEMA)
+    )
+    if not a.local and (a.work / NEW).exists():
+        listings = listings_from(pl.read_parquet(a.work / NEW))
+        new = build_sections(listings, make_fetcher(a.work), {})
+        sections = merge_sections(sections, new)
+        write_sections(sections, sections_path)
+    out = a.out or data / LIBRARY_DIR.name
     n = build_library(
-        pl.read_parquet(FILINGS_PATH),
-        pl.read_parquet(SECTIONS_PATH),
+        pl.read_parquet(data / FILINGS_PATH.name),
+        sections,
         json.loads((data / "latest.json").read_text()),
         make_embedder(),
-        a.out,
+        out,
         THRESHOLD,
     )
-    LOG.info("wrote %d reports to %s", n, a.out)
+    LOG.info("wrote %d reports to %s", n, out)
 
 
 def cmd_eval_retrieval(a: argparse.Namespace) -> None:
@@ -322,9 +339,11 @@ def parser() -> argparse.ArgumentParser:
     add("fetch-model", cmd_fetch_model, "download the pinned embedding model").add_argument(
         "--dest", type=Path, default=None
     )
-    p = add("build-library", cmd_build_library, "rebuild data/library: reports and index")
-    p.add_argument("--local", action="store_true", required=True, help="build from ./data")
-    p.add_argument("--out", type=Path, default=LIBRARY_DIR)
+    p = add("build-library", cmd_build_library, "add filing text; rebuild the report library")
+    where = p.add_mutually_exclusive_group(required=True)
+    where.add_argument("--work", type=Path, help="shared work directory (the DAG step)")
+    where.add_argument("--local", action="store_true", help="build from ./data")
+    p.add_argument("--out", type=Path, default=None, help="default: data/library")
     p = add("eval-retrieval", cmd_eval_retrieval, "score retrieval on one question split")
     p.add_argument("--split", choices=("dev", "test"), required=True)
     p.add_argument("--tune", action="store_true", help="pick the threshold; write nothing")
