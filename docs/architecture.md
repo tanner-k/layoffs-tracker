@@ -34,6 +34,8 @@ Helm values (chart 1.22.0, Airflow 3.2.2), the namespace and volume, and the ser
 
 ### `data/`
 `filings.parquet` (paper rows frozen through Sep 2026, Jev rows after) and `latest.json`.
+`sections.parquet` holds filing text and verbatim quotes for the report library
+([ADR 0005](./decisions/0005-store-filing-text-for-quotes.md)).
 
 ## Decisions
 See [`./decisions/`](./decisions/) for the running ADR log.

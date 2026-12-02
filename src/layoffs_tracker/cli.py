@@ -20,11 +20,19 @@ import polars as pl
 from layoffs_tracker.jev.api import MODEL, Transport, http_transport, load_api_key
 from layoffs_tracker.jev.label import MAX_CALLS, CallCapExceeded, label_new
 from layoffs_tracker.metrics import build_latest
-from layoffs_tracker.months import METHOD_SWITCH, parse_month, rescan_window
+from layoffs_tracker.months import METHOD_SWITCH, month_end, parse_month, rescan_window
 from layoffs_tracker.publish import checkout, merge_filings, publish
 from layoffs_tracker.schema import FILINGS_SCHEMA
-from layoffs_tracker.sec import FILINGS_RAW_SCHEMA, Fetcher, fetch_month_filings
-from layoffs_tracker.seed import FILINGS_PATH, write_seed
+from layoffs_tracker.sec import FILINGS_RAW_SCHEMA, Fetcher, fetch_month_filings, list_filings
+from layoffs_tracker.sections import (
+    SECTIONS_PATH,
+    SECTIONS_SCHEMA,
+    backfill_targets,
+    build_sections,
+    merge_sections,
+    write_sections,
+)
+from layoffs_tracker.seed import AI_REASON_SEED, FILINGS_PATH, write_seed
 from layoffs_tracker.warn import FIRST_YEAR, balanced_states, download, latest_sha, load_notices
 from layoffs_tracker.warn import national_month as warn_national_month
 
@@ -157,6 +165,29 @@ def cmd_seed(a: argparse.Namespace) -> None:
     LOG.info("wrote %s (%d rows)", a.out, df.height)
 
 
+def cmd_backfill_text(a: argparse.Namespace) -> None:
+    """One-time: fetch filing text and quotes for the targets (ADR 0005). Never labels."""
+    seed, filings = pl.read_parquet(a.seed), pl.read_parquet(a.filings)
+    targets = backfill_targets(seed, filings)
+    firsts = sorted(
+        {d.replace(day=1) for d in filings.filter(pl.col("adsh").is_in(list(targets)))["file_date"]}
+    )
+    fetch = make_fetcher(a.work)
+    found = list_filings(fetch, [(m, month_end(m)) for m in firsts])
+    listings = [f for f in found if f.adsh in targets]
+    evidence = dict(
+        seed.filter(pl.col("evidence_quote").is_not_null())
+        .select("adsh", "evidence_quote")
+        .iter_rows()
+    )
+    new = build_sections(listings, fetch, evidence)
+    old = pl.read_parquet(a.out) if a.out.exists() else pl.DataFrame(schema=SECTIONS_SCHEMA)
+    write_sections(merge_sections(old, new), a.out)
+    missing = sorted(targets - {f.adsh for f in listings})
+    LOG.info("%d targets, %d rows written to %s", len(targets), new.height, a.out)
+    LOG.info("%d targets not found: %s", len(missing), ", ".join(missing))
+
+
 def month_arg(s: str) -> date:
     try:
         return parse_month(s)
@@ -190,6 +221,10 @@ def parser() -> argparse.ArgumentParser:
     add("seed", cmd_seed, "build data/filings.parquet from the paper").add_argument(
         "--out", type=Path, default=FILINGS_PATH
     )
+    p = add("backfill-text", cmd_backfill_text, "one-time: store filing text and quotes", work)
+    p.add_argument("--out", type=Path, default=SECTIONS_PATH)
+    p.add_argument("--seed", type=Path, default=AI_REASON_SEED)
+    p.add_argument("--filings", type=Path, default=FILINGS_PATH)
     return ap
 
 
