@@ -133,3 +133,18 @@ def test_build_and_eval_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
     result = json.loads(out.read_text())
     assert result["split"] == "test" and len(result["questions"]) == 75
     assert set(result["rates"]) >= {"wrong_report", "in_scope_answer", "out_of_scope_shown"}
+
+
+def test_eval_refuses_unapproved_or_tuned_fresh_test(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cli, "make_embedder", FakeEmbedder)
+    lib = tmp_path / "library"
+    cli.main(["build-library", "--local", "--out", str(lib)])
+    args = ["--library", str(lib), "--results", str(tmp_path)]
+    with pytest.raises(SystemExit, match="tune on dev only"):
+        cli.main(["eval-retrieval", "--split", "test2", "--tune", *args])
+    bar = json.loads(Path("evals/pass_bar.json").read_text())
+    if bar["test2_approved_by"] is None:
+        with pytest.raises(SystemExit, match="not approved"):
+            cli.main(["eval-retrieval", "--split", "test2", *args])

@@ -18,6 +18,8 @@ from layoffs_tracker.library.embed import ALIASES_FILE, Vectors
 from layoffs_tracker.library.exact import exact_match
 
 QUESTIONS = Path("evals/retrieval_questions.jsonl")
+# Fresh test split (spec §8): written after tuning continued past the first test score.
+QUESTIONS_TEST2 = Path("evals/retrieval_questions_test2.jsonl")
 PASS_BAR = Path("evals/pass_bar.json")
 RESULTS_DIR = Path("evals/results")
 THRESHOLD = 0.7343  # `eval-retrieval --split dev --tune` on 2026-12-02 (0.73425), 4 decimals

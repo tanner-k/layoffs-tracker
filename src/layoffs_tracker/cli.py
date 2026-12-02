@@ -33,6 +33,7 @@ from layoffs_tracker.library.embed import (
 from layoffs_tracker.library.retrieve import (
     PASS_BAR,
     QUESTIONS,
+    QUESTIONS_TEST2,
     RESULTS_DIR,
     THRESHOLD,
     load_questions,
@@ -251,13 +252,18 @@ def cmd_build_library(a: argparse.Namespace) -> None:
 
 def cmd_eval_retrieval(a: argparse.Namespace) -> None:
     """Score one split; --tune picks the threshold (dev only) and writes nothing."""
+    bar = json.loads(PASS_BAR.read_text())
+    if a.tune and a.split != "dev":
+        raise SystemExit(f"{a.split}: tune on dev only; test splits are scored once")
+    if a.split == "test2" and not bar.get("test2_approved_by"):
+        raise SystemExit("test2: the fresh test split is not approved yet (evals/pass_bar.json)")
     ids, vectors, threshold = read_index(a.library)
-    qs = [q for q in load_questions(QUESTIONS) if q.split == a.split]
+    source = QUESTIONS_TEST2 if a.split == "test2" else QUESTIONS
+    qs = [q for q in load_questions(source) if q.split == a.split]
     qv = make_embedder().embed([q.question for q in qs])
     aliases = read_aliases(a.library)
     pairs = zip(qs, qv, strict=True)
     matches = {q.id: match(q.question, v, ids, vectors, aliases) for q, v in pairs}
-    bar = json.loads(PASS_BAR.read_text())
     if a.tune:
         try:
             threshold = tune_threshold(qs, matches, bar)
@@ -345,7 +351,7 @@ def parser() -> argparse.ArgumentParser:
     where.add_argument("--local", action="store_true", help="build from ./data")
     p.add_argument("--out", type=Path, default=None, help="default: data/library")
     p = add("eval-retrieval", cmd_eval_retrieval, "score retrieval on one question split")
-    p.add_argument("--split", choices=("dev", "test"), required=True)
+    p.add_argument("--split", choices=("dev", "test", "test2"), required=True)
     p.add_argument("--tune", action="store_true", help="pick the threshold; write nothing")
     p.add_argument("--library", type=Path, default=LIBRARY_DIR)
     p.add_argument("--results", type=Path, default=RESULTS_DIR)
