@@ -3,6 +3,8 @@
 ## Scope
 - `filings.parquet` — one row per SEC 8-K Item 2.05 filing, paper rows through Sep 2026 then Jev rows
 - `latest.json` — the metrics the portfolio page reads (`schema_version` 1)
+- `sections.parquet` — each filing's Item 2.05 and Exhibit 99 text, plus up to 3 verbatim AI quotes ([ADR 0005](../docs/decisions/0005-store-filing-text-for-quotes.md))
+- `library/reports.jsonl` — company, month and topic reports the portfolio renders as searchable pages
 - `seed/` — the paper's two input files the history is built from
 
 ## Not in scope
