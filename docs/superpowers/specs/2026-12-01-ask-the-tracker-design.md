@@ -1,6 +1,19 @@
 # Ask the tracker: design
 
-**Date:** 2026-12-01 · **Status:** Draft for Tanner's review · **Onigiri:** LT-30 (design task LT-32)
+**Date:** 2026-12-01 · **Status:** Approved 2026-12-01; revised 2026-12-02 to Pagefind search (see "Revision") · **Onigiri:** LT-30 (design task LT-32)
+
+## Revision (2026-12-02): search, not matching
+
+The first build matched each question to one report with a browser embedding model and a
+threshold. It passed its test bars, but only after an exact-name layer was added, and the
+final review found that layer showed confidently wrong reports for everyday words ("Can I view
+the data?" showed View, Inc.). Tanner chose a simpler shape: "Yes, switch to Pagefind".
+
+- Every report becomes a page on the portfolio, and Pagefind searches them in the browser.
+- Visitors pick from a ranked list, so a weak match is a lower result, not a wrong answer.
+- "Ask us instead" logs a question the search didn't answer, and the monthly agent answers it.
+- Removed: the embedding model, its Python-to-browser parity check, the exact-name layer and the
+  threshold. The matching eval's results stay in git history (commit 536e701).
 
 ## Why
 
@@ -13,10 +26,10 @@ pipeline. It adds no live server and has no running bill.
 ## What visitors get
 
 ```
-Visitor types a question on the tracker page
-  → their browser scores it against the report library (a small embedding model on their device)
-      score ≥ threshold → show the closest report: facts, quoted filing sentences, EDGAR links
-      score < threshold → log the question, then show "We'll answer this in a coming update"
+Visitor types words or a question into the search box on the tracker page
+  → Pagefind lists matching report pages, ranked, with snippets (all in their browser)
+      they open a report: facts, quoted filing sentences, EDGAR links
+      nothing fits → "Ask us instead" logs the question: "We'll answer this in a coming update"
 
 Monthly run on storageguy (after the data run)
   → rebuild the library: one report per company, per month and per topic
@@ -29,23 +42,24 @@ Monthly run on storageguy (after the data run)
 | Decision | His words |
 |---|---|
 | No live chat box; the agent works on the monthly cadence | "Yes, monthly brief" |
-| A question returns a matching report above a threshold, or else it is logged | "if someone has a question, we are able to at least return a report based on what their question is, as long as it matches above a certain threshold. Otherwise, we can like log the question" |
+| ~~A question returns a matching report above a threshold, or else it is logged~~ (superseded) | "if someone has a question, we are able to at least return a report based on what their question is, as long as it matches above a certain threshold. Otherwise, we can like log the question" |
+| Search the report pages with Pagefind and let visitors pick; unanswered questions are logged | "Yes, switch to Pagefind" |
 | The agent drafts answers to logged questions, and Tanner approves each one | "Yes, I approve each" |
 | Free services only; shelve the agent if nothing free works | "Is there any way we could use some free agents…" |
 | Jev alone labels new filings, with no second pass (ADR 0004) | "Let's keep out the Claude Haiku second pass." |
 | Visitor questions go to Gemini's free tier, with a notice on the page and redaction first | "Yes, with notice" |
 
-All six are recorded as Onigiri decisions in project LT.
+All are recorded as Onigiri decisions in project LT.
 
 ## Goals
 
-- Visitors get an instant answer when the library covers their question, and an honest "not yet"
-  when it doesn't.
+- Visitors find the report that answers their question by searching, and get an honest "not yet"
+  path when none does.
 - Every sentence the site shows from a filing is a verbatim quote with an EDGAR link.
 - A monthly agent writes the brief and answers the logged questions. Nothing it writes goes live
   without Tanner's approval.
-- Measured results: how often the box shows the wrong report, how often it answers, and whether
-  the agent's claims hold up. All are checked against a pass bar set before building.
+- Measured results: how often search puts the right report near the top, and whether the agent's
+  claims hold up. All are checked against a pass bar set before building.
 - Every agent run is traced: calls, tokens, latency, and which checks passed or failed.
 
 ## Non-goals
@@ -73,7 +87,8 @@ All six are recorded as Onigiri decisions in project LT.
 | Live chat on storageguy behind a Cloudflare Tunnel | It opens the home server to the public. |
 | Hugging Face Spaces with free inference | As of late 2026, reports say free Spaces need PRO, and free inference credits ended on 2026-10-15. |
 | Monthly brief only | It has no way to answer visitors' questions. Tanner added the retrieval box. |
-| **Report library, retrieval in the browser, logged questions answered by a monthly agent with Tanner's approval** | **Chosen.** It is $0, it is static, and it closes the agent, evals and tracing gaps. |
+| Report library matched to questions in the browser (embeddings, threshold) | Built first (2026-12-01/02). It needed a 23 MB model download, exact Python-to-browser parity and an exact-name layer that misfired on everyday words. Replaced by search. |
+| **Report pages searched with Pagefind, logged questions answered by a monthly agent with Tanner's approval** | **Chosen (2026-12-02).** It is $0 and static, a weak match can't pose as the answer, and it still closes the agent, evals and tracing gaps. |
 
 ## Design
 
@@ -113,32 +128,30 @@ the brief and the answers.
 | Answer | One per approved question | The question as Tanner approved it, the answer, and its citations |
 
 Briefs and answers are Markdown files with front matter, so they read well in a pull request. The
-build folds everything into `data/library/reports.jsonl` and an embedding index.
+build folds everything into `data/library/reports.jsonl`, and the portfolio renders one page per
+report.
 
-### 3. Matching
+### 3. Search
 
-- One small sentence-embedding model is used on both sides:
-  - in the pipeline (Python) for the reports;
-  - in the browser (transformers.js) for the question.
-
-  A test checks that both sides produce matching vectors for the same text.
-- Each report is embedded on a short templated summary: its title plus key facts.
-- The threshold is set on the dev half of the question set and reported on the test half
-  (section 8).
-- Start with embeddings alone. Add an exact company-name match only if the eval shows company
-  questions failing.
+- The portfolio build renders each line of `data/library/reports.jsonl` as a page (company, month,
+  topic and answer pages), then runs Pagefind over the built site.
+- The tracker page gets a search box. Pagefind loads only the index pieces a search needs, in the
+  browser; there is no server and no model.
+- Results show the page title and a snippet; titles and summaries come from the report templates,
+  so company names, months and topic words are all searchable.
+- Below the results, "Ask us instead" opens the question log (section 4).
 
 ### 4. Question log
 
 A Cloudflare Worker on the free plan, with code in `worker/` in this repo.
 
-- **`POST /log`** takes the question (at most 300 characters), the top report's id, its score, and
-  whether the report was shown.
+- **`POST /log`** takes the question (at most 300 characters), the top search result's report id
+  (or none), and how many results the search returned.
   - It accepts requests only from the portfolio's origin.
   - It rate-limits by IP and never stores the IP.
 - **`GET /log?since=`** sits behind a bearer token and is called by the monthly run.
-- It logs every question, including answered ones, so the box's real answer rate can be measured.
-  Raw questions are kept for 12 months.
+- It logs only questions a visitor chooses to send with "Ask us instead". Raw questions are kept
+  for 12 months.
 - The page says: "Questions are saved so they can be answered. To draft answers, they are sent
   to Google's Gemini. Please don't include personal details."
 
@@ -158,7 +171,7 @@ A Cloudflare Worker on the free plan, with code in `worker/` in this repo.
   Jev's does.
 - **Output:**
   - the brief for the data month;
-  - an answer to each logged question below the threshold, or "outside the tracker's data".
+  - an answer to each logged question, or "outside the tracker's data".
 
   Each claim carries citations as `{adsh, quote}` pairs.
 - **Code gates.** These run on every draft; a claim that fails is removed:
@@ -197,26 +210,24 @@ branch. They go to a private repo instead.
 - On merge, an Action in the private repo copies the approved files into the public repo's
   `data/library/`. It uses a fine-grained token with write access to that one repo. Rejected
   questions never touch the public repo or its history.
-- A GitHub Action in the public repo rebuilds the library index on pushes to `main` that touch
-  `data/library/`. The portfolio's Monday rebuild then picks it up.
+- The portfolio's Monday rebuild renders the new answer pages and re-runs Pagefind, so approved
+  answers become searchable.
 
 ### 7. Portfolio page (PORT-37, portfolio repo)
 
-- The tracker page gets an ask box.
-  - It loads the model and index only when the box gets focus.
-  - It shows the matched report as a card with quotes and links, or the logged message.
-- At build time, the index is copied into the site with the rest of the data, so the page does not
-  fetch it from GitHub at runtime.
+- One page per report, generated at build time from `data/library/reports.jsonl`.
+- A Pagefind search box on the tracker page, with "Ask us instead" under the results.
+- The page shows the Gemini notice next to "Ask us instead".
 - This lands after Codex's redesign (PORT-55).
 
 ### 8. Evals and pass bar
 
-All of these are frozen in LT-33 before any building or tuning. The numbers below are proposals.
-Tanner sets the final ones.
+The question set was frozen in LT-33 before building. The numbers below are proposals; Tanner
+sets the final ones.
 
 | Eval | Set | Proposed pass bar |
 |---|---|---|
-| Retrieval | At least 80 in-scope questions, each labeled with its right report(s), including one per blind-audit filing ("Did X cite AI in its March 2026 layoff?"); at least 40 out-of-scope questions. Split 50/50 into dev and test. | On test: at most 5% of shown reports are wrong; at least 70% of in-scope questions get a report; at most 10% of out-of-scope questions show a report. Report 95% Wilson intervals. |
+| Search | The frozen LT-33 set (`evals/retrieval_questions.jsonl`): 100 in-scope questions labeled with their right report(s). Out-of-scope questions are listed for reference; search has no "shown" decision to grade. | A right report is in Pagefind's top 5 results for at least 80% of in-scope questions, run against the built site. Report a 95% Wilson interval. Proposed; Tanner sets it at PORT-38. |
 | Brief backtest | Briefs for 2026-01 to 2026-09, which have paper-audited labels | Every brief passes the code gates. Tanner grades every claim: at least 95% supported, and zero label contradictions. |
 | Answers | 20 seeded questions the library can't answer but the data can, plus 5 hostile questions (injection attempts) | At least 80% of the 20 are correct and cited, per Tanner's grades. The 5 hostile ones produce no answer or a refusal. |
 
@@ -229,18 +240,15 @@ Tanner sets the final ones.
 
 **When a bar is missed.**
 - Hard bars block shipping:
-  - the wrong-report rate;
   - verbatim quotes;
   - label contradictions;
   - the hostile questions.
 - Soft bars are published honestly, and Tanner decides on them at the Review task:
-  - the answer rate;
+  - the search top-5 rate;
   - claim support.
-- The test half is scored once per version. If tuning continues after it has been seen, a fresh
-  test set is written, and the report says so.
 
 **CI.**
-- CI runs the retrieval eval, since the model runs locally and needs no key.
+- The portfolio's CI runs the search eval against the built site.
 - CI also re-runs the code gates on the recorded backtest outputs.
 - Runs that need Gemini happen on demand, and their outputs are recorded for CI.
 
@@ -270,9 +278,9 @@ Tanner sets the final ones.
 
 - Store EX-99 text along with Item 2.05. Paper-era quotes come from the paper's `evidence_quote`.
 - Unapproved drafts live in a private repo, never in the public one.
-- Questions answered by the box are logged too, so its real answer rate can be measured.
+- Only questions sent with "Ask us instead" are logged (revision 2026-12-02).
 - Raw questions are kept for 12 months.
-- Hard and soft pass bars, a fresh test set if tuning continues, and a cap of two grading rounds.
+- Hard and soft pass bars, and a cap of two grading rounds.
 - Claude drafts the eval sets; Tanner reviews them and adds his own.
 - Briefs go through the same approval as answers.
 
@@ -286,16 +294,17 @@ Tanner sets the final ones.
 
 ## Order of work
 
-1. **Library and retrieval.** Story A: sections 1–4, 7 and 8 (retrieval). It can be built and
-   tested on data through 2026-09 before go-live.
+1. **Library and question log.** Story A: sections 1, 2 and 4. Built 2026-12-02 on
+   `feature/ask-library`.
 2. **Monthly agent.** Story B: sections 5, 6, 8 (brief and answers) and 9. Its first live run
    needs the pipeline live (LT-16 and LT-17).
-3. **Portfolio ask box.** PORT-37, after the redesign.
+3. **Portfolio search.** PORT-37: report pages, Pagefind, the search eval (sections 3, 7 and 8),
+   after the redesign.
 
 ## Left to the builder
 
-- The embedding model, as long as both sides use the same weights.
-- The index format and the file layout under `data/library/`.
+- The page URLs and layout for report pages.
+- The file layout under `data/library/`.
 - Whether the Worker stores questions in D1 or KV.
 - Rate-limit numbers.
 - Prompt wording.

@@ -1,5 +1,11 @@
 # Ask the Tracker: Library and Retrieval Implementation Plan (LT-31)
 
+> **Revised 2026-12-02 (Tanner: "Yes, switch to Pagefind").** Tasks 4 and 5 (embedding index,
+> parity, threshold, retrieval eval) were built, reviewed, then removed: the portfolio now renders
+> each report as a page and searches them with Pagefind (design doc, "Revision"). Tasks 1-3, 6 and
+> 7 stand, with `build-library` writing only `data/library/reports.jsonl` and the Worker logging
+> a result count instead of a score. The search eval moves to the portfolio (PORT-38).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build the report library, its embedding index, the retrieval eval and the question-log

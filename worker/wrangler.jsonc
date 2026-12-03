@@ -1,5 +1,5 @@
 {
-  // Question log for the layoffs tracker's ask box (design §4). Deploy steps: README.md.
+  // Question log for the layoffs tracker's search page (design §4). Deploy steps: README.md.
   "name": "ask-log",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",

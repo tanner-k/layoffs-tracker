@@ -3,7 +3,7 @@ import worker, { type Env } from "./index";
 
 const ORIGIN = "https://tanner-k.github.io";
 const TOKEN = "test-read-token";
-const valid = JSON.stringify({ question: "Did Acme cite AI?", top_report: null, score: 0.31, shown: false });
+const valid = JSON.stringify({ question: "Did Acme cite AI?", top_report: null, results: 0 });
 
 type Call = { sql: string; args: unknown[] };
 
@@ -63,15 +63,17 @@ function get(path: string, token?: string) {
 
 describe("POST /log", () => {
   it("rejects bad posts and stores nothing", async () => {
-    const base = { score: 0, shown: false, top_report: null };
+    const base = { results: 0, top_report: null };
     const bad = [
       "not json",
       JSON.stringify({ ...base, question: "" }),
       JSON.stringify({ ...base, question: "   " }),
       JSON.stringify({ ...base, question: "x".repeat(301) }),
       JSON.stringify({ ...base, question: "ok", top_report: "<script>" }),
-      JSON.stringify({ ...base, question: "ok", score: 2 }),
-      JSON.stringify({ ...base, question: "ok", shown: "yes" }),
+      JSON.stringify({ ...base, question: "ok", results: -1 }),
+      JSON.stringify({ ...base, question: "ok", results: 1.5 }),
+      JSON.stringify({ ...base, question: "ok", results: "3" }),
+      JSON.stringify({ question: "ok", top_report: null }),
       JSON.stringify({ ...base, question: "ok", pad: "y".repeat(2100) }),
       JSON.stringify(["a list"]),
     ];
@@ -87,14 +89,14 @@ describe("POST /log", () => {
     expect(res.status).toBe(204);
     expect(res.headers.get("Access-Control-Allow-Origin")).toBe(ORIGIN);
     expect(db.binds).toHaveLength(1);
-    expect(db.binds[0].args).toEqual(["Did Acme cite AI?", null, 0.31, 0]);
+    expect(db.binds[0].args).toEqual(["Did Acme cite AI?", null, 0]);
     expect(JSON.stringify(db.calls)).not.toContain("203.0.113.9");
   });
 
   it("accepts a 300-character question and a report id", async () => {
-    const body = JSON.stringify({ question: ` ${"é".repeat(300)} `, top_report: "company:0000012345", score: 0.8, shown: true });
+    const body = JSON.stringify({ question: ` ${"é".repeat(300)} `, top_report: "company:0000012345", results: 12 });
     expect((await post(body)).status).toBe(204);
-    expect(db.binds[0].args).toEqual(["é".repeat(300), "company:0000012345", 0.8, 1]);
+    expect(db.binds[0].args).toEqual(["é".repeat(300), "company:0000012345", 12]);
   });
 
   it("rate-limits by IP", async () => {
@@ -121,11 +123,11 @@ describe("GET /log", () => {
   });
 
   it("returns rows since a time", async () => {
-    db = fakeDb([{ id: 7, asked_at: "2026-02-01T00:00:00Z", question: "q", top_report: null, score: 0.2, shown: 0 }]);
+    db = fakeDb([{ id: 7, asked_at: "2026-02-01T00:00:00Z", question: "q", top_report: null, results: 0 }]);
     const res = await get("/log?since=2026-01-01T00:00:00Z", TOKEN);
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { questions: Array<{ shown: boolean }> };
-    expect(body.questions).toEqual([{ id: 7, asked_at: "2026-02-01T00:00:00Z", question: "q", top_report: null, score: 0.2, shown: false }]);
+    const body = (await res.json()) as { questions: unknown[] };
+    expect(body.questions).toEqual([{ id: 7, asked_at: "2026-02-01T00:00:00Z", question: "q", top_report: null, results: 0 }]);
     expect(db.calls[0].sql).toContain("asked_at > ?");
     expect(db.calls[0].sql).toContain("ORDER BY id");
     expect(db.calls[0].args).toEqual(["2026-01-01T00:00:00Z"]);

@@ -10,7 +10,7 @@ from layoffs_tracker import cli
 from layoffs_tracker.cli import main
 from layoffs_tracker.months import METHOD_SWITCH
 from layoffs_tracker.seed import write_seed
-from tests.fakes import FakeEmbedder, FakeFetcher, FakeTransport, hit
+from tests.fakes import FakeFetcher, FakeTransport, hit
 from tests.gitrepo import commit_count, make_origin
 from tests.test_label import filing_doc
 from tests.test_warn import fixture_notices
@@ -65,7 +65,6 @@ def pipeline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Pat
 
     monkeypatch.setattr(cli, "make_fetcher", fake_fetcher)
     monkeypatch.setattr(cli, "make_transport", lambda: FakeTransport())
-    monkeypatch.setattr(cli, "make_embedder", FakeEmbedder)
     monkeypatch.setattr(cli, "latest_sha", lambda: SHA)
     monkeypatch.setattr(cli, "download", fake_download)
     return bare, tmp_path / "work"
@@ -97,8 +96,9 @@ def test_pipeline_publishes_once_and_reruns_are_no_ops(pipeline: tuple[Path, Pat
     sections = pl.read_parquet(data / "sections.parquet")
     assert sections["adsh"].to_list() == ["a-1", "a-2"]
     assert sections.filter(pl.col("adsh") == "a-1")["quote_source"].item() == "ai_sentences"
-    index = json.loads((data / "library" / "index.json").read_text())
-    assert "company:0000012345" in index["ids"] and index["count"] == len(index["ids"])
+    reports = (data / "library" / "reports.jsonl").read_text().splitlines()
+    assert any(json.loads(line)["id"] == "company:0000012345" for line in reports)
+    assert [f.name for f in (data / "library").iterdir()] == ["reports.jsonl"]
     library = {f.name: f.read_bytes() for f in (data / "library").iterdir()}
 
     run_month(bare, work, "2026-10")  # an Airflow retry or a catch-up overlap

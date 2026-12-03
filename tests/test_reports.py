@@ -8,7 +8,9 @@ from typing import Any
 import polars as pl
 
 from layoffs_tracker.library.reports import (
+    LIBRARY_FILES,
     MAX_SUMMARY_WORDS,
+    build_library,
     build_reports,
     company_reports,
     edgar_index_url,
@@ -187,3 +189,12 @@ def test_month_report_has_the_warn_national_count() -> None:
     assert (
         f"{w['notices']:,} WARN notices" in r.body_md and f"{w['workers']:,} workers" in r.body_md
     )
+
+
+def test_build_library_writes_only_reports_and_is_byte_stable(tmp_path: Path) -> None:
+    for out in ("a", "b"):
+        n = build_library(*real_data(), tmp_path / out)
+    assert {f.name for f in (tmp_path / "a").iterdir()} == set(LIBRARY_FILES)
+    assert n == len((tmp_path / "a" / "reports.jsonl").read_text().splitlines())
+    for f in LIBRARY_FILES:
+        assert (tmp_path / "a" / f).read_bytes() == (tmp_path / "b" / f).read_bytes()

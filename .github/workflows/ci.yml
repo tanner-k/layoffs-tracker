@@ -26,13 +26,6 @@ jobs:
       - name: Install
         run: uv sync --locked
 
-      # The pinned embedding model (src/layoffs_tracker/library/embed.py MODEL_REVISION).
-      - name: Cache the embedding model
-        uses: actions/cache@v4  # pin to a SHA when reviewing
-        with:
-          path: ~/.cache/layoffs-tracker
-          key: embed-model-751bff37182d3f1213fa05d7196b954e230abad9
-
       # The same gate as local: lint, format, typecheck, tests with the 80%
       # coverage floor, script tests, scaffold check. Writes junit.xml.
       - name: Check

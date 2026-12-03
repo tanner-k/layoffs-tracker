@@ -2,18 +2,12 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
-from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
-import numpy as np
-import numpy.typing as npt
-
 from layoffs_tracker.jev.api import MODEL
-from layoffs_tracker.library.embed import DIM
 from layoffs_tracker.sec import SEARCH_URL, Fetcher
 
 AI_ROLE_NAMES = ("ai_does_work", "reinvest_in_ai", "ai_strategy_framing", "mention_only", "unknown")
@@ -109,17 +103,3 @@ class FakeFetcher(Fetcher):
             if url.endswith(suffix):
                 return body.encode()
         return None
-
-
-class FakeEmbedder:
-    """Deterministic unit vectors from each text's sha256, for CLI tests without the model."""
-
-    def embed(self, texts: Sequence[str]) -> npt.NDArray[np.float32]:
-        rows = [
-            np.random.default_rng(int(hashlib.sha256(t.encode()).hexdigest()[:16], 16))
-            .standard_normal(DIM)
-            .astype(np.float32)
-            for t in texts
-        ]
-        v = np.array(rows, dtype=np.float32).reshape(len(texts), DIM)
-        return v / np.linalg.norm(v, axis=1, keepdims=True)

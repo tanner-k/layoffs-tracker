@@ -1,6 +1,6 @@
-# ask-log: the ask box's question log
+# ask-log: the tracker search's question log
 
-A Cloudflare Worker (free plan) with D1. It stores questions the tracker's ask box could not match,
+A Cloudflare Worker (free plan) with D1. It stores questions visitors send with "Ask us instead" when search didn't answer them,
 with no IP address or contact details, and deletes rows after 365 days.
 
 | Route | Who calls it | Result |
@@ -32,7 +32,7 @@ npx wrangler dev
    ```bash
    curl -i -X POST https://ask-log.<your-subdomain>.workers.dev/log \
      -H 'Origin: https://tanner-k.github.io' -H 'content-type: application/json' \
-     -d '{"question":"Did Acme cite AI?","top_report":null,"score":0.31,"shown":false}'
+     -d '{"question":"Did Acme cite AI?","top_report":null,"results":0}'
    ```
 
    It returns `204`. A `GET /log?since=2026-01-01T00:00:00Z` with the bearer token returns that row.

@@ -24,7 +24,7 @@ flowchart LR
 One CLI, `layoffs-tracker <step> --work DIR`, a subcommand per DAG task. `sec.py` searches
 and extracts Item 2.05 filings; `jev/` labels new ones (AI question only); `warn.py` builds the
 national WARN series; `metrics.py` writes `latest.json`; `sections.py` stores filing text and quotes;
-`library/` builds the ask box's reports, exact-match aliases and embedding index;
+`library/` builds the company, month and topic reports the site renders and searches;
 `publish.py` merges and pushes;
 `seed.py` rebuilds the paper's history.
 

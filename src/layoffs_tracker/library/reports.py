@@ -20,6 +20,8 @@ from layoffs_tracker.months import METHOD_SWITCH, month_end, parse_month
 from layoffs_tracker.sec import ARCHIVE_URL
 
 MAX_SUMMARY_WORDS = 60
+LIBRARY_DIR = Path("data/library")
+LIBRARY_FILES = ("reports.jsonl",)  # the portfolio renders a page per line; Pagefind indexes them
 ROLE_WORDS: dict[str, str] = {
     "ai_does_work": "AI or automation will do the work",
     "reinvest_in_ai": "savings moved into AI",
@@ -352,3 +354,13 @@ def read_reports(path: Path) -> list[Report]:
         d = json.loads(line)
         out.append(Report(**{**d, "citations": tuple(Citation(**c) for c in d["citations"])}))
     return out
+
+
+def build_library(
+    filings: pl.DataFrame, sections: pl.DataFrame, latest: Mapping[str, Any], out_dir: Path
+) -> int:
+    """Write `reports.jsonl` into `out_dir`; return the report count."""
+    reports = build_reports(filings, sections, latest)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    write_reports(reports, out_dir / LIBRARY_FILES[0])
+    return len(reports)

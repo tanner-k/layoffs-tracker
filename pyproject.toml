@@ -5,10 +5,7 @@ description = "Monthly tracker of AI-cited layoffs in SEC filings and WARN notic
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "numpy>=2.5.5",
-    "onnxruntime==1.21.0",
     "polars>=2.1.0",
-    "tokenizers>=0.23.3",
 ]
 
 [project.scripts]

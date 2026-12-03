@@ -1,7 +1,8 @@
 /**
- * Question log for the layoffs tracker's ask box (design §4).
+ * Question log for the layoffs tracker's search page (design §4).
  *
- * POST /log stores a visitor's question with no IP address or contact details. GET /log returns
+ * POST /log stores a question a visitor sent with "Ask us instead", with the top search result
+ * and the result count, and no IP address or contact details. GET /log returns
  * questions since a time to the monthly agent, behind a bearer token. A daily cron deletes rows
  * older than 365 days.
  */
@@ -17,14 +18,14 @@ const MAX_BODY_BYTES = 2048;
 const MAX_QUESTION_CHARS = 300;
 const READ_LIMIT = 1000;
 const REPORT_ID = /^(company|month|topic|answer):[A-Za-z0-9._-]+$/;
-const INSERT = "INSERT INTO questions (question, top_report, score, shown) VALUES (?, ?, ?, ?)";
+const INSERT = "INSERT INTO questions (question, top_report, results) VALUES (?, ?, ?)";
 const SELECT =
-  "SELECT id, asked_at, question, top_report, score, shown FROM questions " +
+  "SELECT id, asked_at, question, top_report, results FROM questions " +
   `WHERE asked_at > ? ORDER BY id LIMIT ${READ_LIMIT}`;
 const PURGE =
   "DELETE FROM questions WHERE asked_at < strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-365 days')";
 
-type Logged = { question: string; top_report: string | null; score: number; shown: boolean };
+type Logged = { question: string; top_report: string | null; results: number };
 
 function cors(env: Env): Record<string, string> {
   return { "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN, Vary: "Origin" };
@@ -44,10 +45,9 @@ export function parseLogged(body: unknown): Logged | null {
   if (chars < 1 || chars > MAX_QUESTION_CHARS) return null;
   const top = b.top_report;
   if (top !== null && (typeof top !== "string" || !REPORT_ID.test(top))) return null;
-  const score = b.score;
-  if (typeof score !== "number" || !Number.isFinite(score) || score < -1 || score > 1) return null;
-  if (typeof b.shown !== "boolean") return null;
-  return { question, top_report: top, score, shown: b.shown };
+  const results = b.results;
+  if (typeof results !== "number" || !Number.isInteger(results) || results < 0) return null;
+  return { question, top_report: top, results };
 }
 
 async function logQuestion(request: Request, env: Env): Promise<Response> {
@@ -68,7 +68,7 @@ async function logQuestion(request: Request, env: Env): Promise<Response> {
   }
   const q = parseLogged(body);
   if (q === null) return status(400, headers);
-  await env.DB.prepare(INSERT).bind(q.question, q.top_report, q.score, q.shown ? 1 : 0).run();
+  await env.DB.prepare(INSERT).bind(q.question, q.top_report, q.results).run();
   return status(204, headers);
 }
 
@@ -98,7 +98,7 @@ async function readQuestions(request: Request, env: Env, url: URL): Promise<Resp
   const since = sinceParam(url);
   if (since === null) return status(400);
   const { results } = await env.DB.prepare(SELECT).bind(since).all<Record<string, unknown>>();
-  return Response.json({ questions: results.map((r) => ({ ...r, shown: r.shown === 1 })) });
+  return Response.json({ questions: results });
 }
 
 export default {

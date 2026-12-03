@@ -11,7 +11,6 @@ import json
 import logging
 import os
 from collections.abc import Callable, Sequence
-from dataclasses import asdict
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -20,28 +19,7 @@ import polars as pl
 
 from layoffs_tracker.jev.api import MODEL, Transport, http_transport, load_api_key
 from layoffs_tracker.jev.label import MAX_CALLS, CallCapExceeded, label_new
-from layoffs_tracker.library.embed import (
-    LIBRARY_DIR,
-    MODEL_REVISION,
-    Embedder,
-    OnnxEmbedder,
-    build_library,
-    fetch_model,
-    model_dir,
-    read_index,
-)
-from layoffs_tracker.library.retrieve import (
-    PASS_BAR,
-    QUESTIONS,
-    QUESTIONS_TEST2,
-    RESULTS_DIR,
-    THRESHOLD,
-    load_questions,
-    match,
-    read_aliases,
-    score,
-    tune_threshold,
-)
+from layoffs_tracker.library.reports import LIBRARY_DIR, build_library
 from layoffs_tracker.metrics import build_latest
 from layoffs_tracker.months import METHOD_SWITCH, month_end, parse_month, rescan_window
 from layoffs_tracker.publish import checkout, merge_filings, publish
@@ -72,10 +50,6 @@ def make_fetcher(work: Path) -> Fetcher:
 
 def make_transport() -> Transport:
     return http_transport(load_api_key())
-
-
-def make_embedder() -> Embedder:
-    return OnnxEmbedder(fetch_model(model_dir()))
 
 
 # --- paths in the work directory ---------------------------------------------------
@@ -216,10 +190,6 @@ def cmd_backfill_text(a: argparse.Namespace) -> None:
     LOG.info("%d targets not found: %s", len(missing), ", ".join(missing))
 
 
-def cmd_fetch_model(a: argparse.Namespace) -> None:
-    LOG.info("model files ready in %s", fetch_model(a.dest or model_dir()))
-
-
 def cmd_build_library(a: argparse.Namespace) -> None:
     """Add new filings' text to sections.parquet, then rebuild the report library.
 
@@ -243,66 +213,9 @@ def cmd_build_library(a: argparse.Namespace) -> None:
         pl.read_parquet(data / FILINGS_PATH.name),
         sections,
         json.loads((data / "latest.json").read_text()),
-        make_embedder(),
         out,
-        THRESHOLD,
     )
     LOG.info("wrote %d reports to %s", n, out)
-
-
-def cmd_eval_retrieval(a: argparse.Namespace) -> None:
-    """Score one split; --tune picks the threshold (dev only) and writes nothing."""
-    bar = json.loads(PASS_BAR.read_text())
-    if a.tune and a.split != "dev":
-        raise SystemExit(f"{a.split}: tune on dev only; test splits are scored once")
-    if a.split == "test2" and not bar.get("test2_approved_by"):
-        raise SystemExit("test2: the fresh test split is not approved yet (evals/pass_bar.json)")
-    ids, vectors, threshold = read_index(a.library)
-    source = QUESTIONS_TEST2 if a.split == "test2" else QUESTIONS
-    qs = [q for q in load_questions(source) if q.split == a.split]
-    qv = make_embedder().embed([q.question for q in qs])
-    aliases = read_aliases(a.library)
-    pairs = zip(qs, qv, strict=True)
-    matches = {q.id: match(q.question, v, ids, vectors, aliases) for q, v in pairs}
-    if a.tune:
-        try:
-            threshold = tune_threshold(qs, matches, bar)
-        except ValueError as e:
-            raise SystemExit(f"{a.split}: {e}") from None
-    rates = score(qs, matches, threshold)
-    passes = (
-        rates.wrong_report <= bar["wrong_report_max"]
-        and rates.out_of_scope_shown <= bar["out_of_scope_shown_max"]
-    )
-    result = {
-        "split": a.split,
-        "threshold": threshold,
-        "passes_hard_bars": passes,
-        "rates": asdict(rates),
-        "bar": {
-            k: bar[k] for k in ("wrong_report_max", "in_scope_answer_min", "out_of_scope_shown_max")
-        },
-        "questions_sha256": bar["questions_sha256"],
-        "model_revision": MODEL_REVISION,
-    }
-    print(json.dumps(result, indent=2))
-    if a.tune:
-        return
-    rows = [
-        {
-            "id": q.id,
-            "question": q.question,
-            "expected": list(q.expected),
-            "top_report": matches[q.id][0],
-            "score": round(matches[q.id][1], 4),
-            "shown": matches[q.id][1] >= threshold,
-        }
-        for q in qs
-    ]
-    a.results.mkdir(parents=True, exist_ok=True)
-    out = a.results / f"retrieval-{a.split}-{date.today():%Y-%m-%d}.json"
-    out.write_text(json.dumps({**result, "questions": rows}, indent=2, ensure_ascii=False) + "\n")
-    LOG.info("wrote %s", out)
 
 
 def month_arg(s: str) -> date:
@@ -342,19 +255,13 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--out", type=Path, default=SECTIONS_PATH)
     p.add_argument("--seed", type=Path, default=AI_REASON_SEED)
     p.add_argument("--filings", type=Path, default=FILINGS_PATH)
-    add("fetch-model", cmd_fetch_model, "download the pinned embedding model").add_argument(
-        "--dest", type=Path, default=None
+    p = add(
+        "build-library", cmd_build_library, "add filing text; rebuild data/library/reports.jsonl"
     )
-    p = add("build-library", cmd_build_library, "add filing text; rebuild the report library")
     where = p.add_mutually_exclusive_group(required=True)
     where.add_argument("--work", type=Path, help="shared work directory (the DAG step)")
     where.add_argument("--local", action="store_true", help="build from ./data")
     p.add_argument("--out", type=Path, default=None, help="default: data/library")
-    p = add("eval-retrieval", cmd_eval_retrieval, "score retrieval on one question split")
-    p.add_argument("--split", choices=("dev", "test", "test2"), required=True)
-    p.add_argument("--tune", action="store_true", help="pick the threshold; write nothing")
-    p.add_argument("--library", type=Path, default=LIBRARY_DIR)
-    p.add_argument("--results", type=Path, default=RESULTS_DIR)
     return ap
 
 

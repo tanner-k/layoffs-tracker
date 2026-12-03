@@ -58,7 +58,7 @@ storageguy (k3s, one node)
       each task = a KubernetesPodOperator pod of ghcr.io/tanner-k/layoffs-tracker:main
       sharing the layoffs-work volume
                          | git push (deploy key): data/filings.parquet, data/latest.json,
-                         |   data/sections.parquet, data/library/ (the ask box's reports and index)
+                         |   data/sections.parquet, data/library/reports.jsonl (pages the site searches)
                          v
   github.com/tanner-k/layoffs-tracker  ->  portfolio build fetches latest.json weekly
 ```
@@ -122,7 +122,7 @@ uv run layoffs-tracker fetch-sec --work $W --run-month 2026-10
 uv run layoffs-tracker label --work $W            # at most 100 Jev calls, else it fails
 uv run layoffs-tracker fetch-warn --work $W
 uv run layoffs-tracker build-metrics --work $W --run-month 2026-10
-uv run layoffs-tracker build-library --work $W   # downloads the embedding model once
+uv run layoffs-tracker build-library --work $W
 ```
 
 `publish` commits and pushes `data/`; leave it to the cluster.
