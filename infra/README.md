@@ -66,7 +66,18 @@ API secrets, from your Mac's `.env` (values unquoted; nothing is echoed) — **M
 
 ```bash
 grep -E '^(TYPESAFE_API_KEY|SEC_USER_AGENT)=' path/to/.env \
-  | ssh storageguy 'kubectl create secret generic layoffs-secrets -n airflow --from-env-file=/dev/stdin'
+  | ssh storageguy 'export KUBECONFIG=~/.kube/config; kubectl create secret generic layoffs-secrets -n airflow --from-env-file=/dev/stdin --dry-run=client -o yaml | kubectl apply -f -'
+```
+
+The `KUBECONFIG` export is needed because a remote command skips `~/.bashrc`. Creating it this
+way also replaces an existing Secret, so the same line updates a key later.
+
+Airflow's own keys (random; nothing is echoed). Fixed keys keep upgrades from signing you out:
+
+```bash
+kubectl create secret generic airflow-static-keys -n airflow \
+  --from-literal=api-secret-key="$(openssl rand -hex 32)" \
+  --from-literal=jwt-secret="$(openssl rand -hex 32)"
 ```
 
 Phone alerts. Install the **ntfy** app on your phone, then make an unguessable topic. The topic
@@ -105,7 +116,11 @@ kubectl auth can-i create pods -n airflow \
 
 The two `--set-string` lines for Postgres must match: the chart's database takes the first,
 Airflow connects with the second. `base_url` makes the log links in failure alerts open the
-dashboard from step 6.
+dashboard from step 6. Passwords: no commas or backslashes (`--set-string` splits on commas).
+
+The install prints warnings about the Fernet key, git-sync probes, `enableServiceLinks` and,
+without step 3's `airflow-static-keys`, a dynamic API secret key. None stop it. The API server
+takes about 2 minutes to become Ready on storageguy; `airflow-values.yaml` allows 6.
 
 Check the DAG loaded:
 
@@ -115,11 +130,11 @@ kubectl exec -n airflow "$S" -c scheduler -- airflow dags list-import-errors
 kubectl exec -n airflow "$S" -c scheduler -- airflow dags list | grep layoffs_monthly
 ```
 
-## 5. The image (Tanner, one click)
+## 5. The image
 
-After the first merge to `main`, the Image workflow pushes `ghcr.io/tanner-k/layoffs-tracker`.
-GitHub makes new packages private: open the package → Package settings → Change visibility →
-Public, so k3s pulls it without credentials. Check from storageguy:
+The Image workflow pushes `ghcr.io/tanner-k/layoffs-tracker` on each merge to `main`. The
+package is public, so k3s pulls it without credentials. If a pull is ever denied, open the
+package → Package settings → Change visibility → Public. Check from storageguy:
 
 ```bash
 sudo k3s crictl pull ghcr.io/tanner-k/layoffs-tracker:main
@@ -141,10 +156,11 @@ on, and sign in as `admin`. Never use `tailscale funnel` for it; that would make
 `kubectl get svc -n airflow` must show no `NodePort` or `LoadBalancer`. If the Helm release is
 ever reinstalled, the service gets a new IP: run the two lines again.
 
-Fallback without Tailscale serve, from the **Mac**:
+Fallback without Tailscale serve, from the **Mac** (storageguy's own port 8080 is taken, so the
+forward uses 18080 there), then open `http://localhost:8080`:
 
 ```bash
-ssh -L 8080:localhost:8080 storageguy 'kubectl port-forward -n airflow svc/airflow-api-server 8080:8080'
+ssh -L 8080:localhost:18080 storageguy 'KUBECONFIG=~/.kube/config kubectl port-forward -n airflow svc/airflow-api-server 18080:8080'
 ```
 
 ## 7. Measure memory
@@ -184,5 +200,5 @@ kubectl get events -n airflow --watch | grep -i -E "oom|evict"
   let the deploy key bypass the rule, or the push fails (loudly; nothing half-published).
 - **Postgres password:** set once in step 4 and needed again on every upgrade. An upgrade
   without it puts Airflow's side back to the chart default, and Airflow can no longer connect.
-- **Upgrades:** repeat the step 4 command with the same passwords. Helm regenerates the chart's own random keys; with
-  no stored Airflow connections that only signs you out.
+- **Upgrades:** repeat the step 4 command with the same passwords. With `airflow-static-keys`
+  in place, an upgrade keeps you signed in.
