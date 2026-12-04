@@ -8,8 +8,8 @@
     {
       "binding": "DB",
       "database_name": "ask-log",
-      // Replace with the id `wrangler d1 create ask-log` prints, then commit it.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Cloudflare D1 database for the question log.
+      "database_id": "c7dd5b0b-bd17-4468-8f67-aba8b2b290e6",
       "migrations_dir": "migrations"
     }
   ],
