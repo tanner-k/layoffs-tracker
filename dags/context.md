@@ -1,7 +1,7 @@
 # dags/
 
 ## Scope
-- `layoffs_monthly.py` — the one Airflow DAG: six KubernetesPodOperator tasks, one per CLI step
+- `layoffs_monthly.py` — the one Airflow DAG: seven KubernetesPodOperator tasks, one per CLI step
 - git-sync on the cluster reads this folder from `main`
 
 ## Not in scope
