@@ -9,6 +9,8 @@ repos:
       - id: check-yaml
       - id: check-toml
       - id: check-added-large-files
+        # Published data: sections text (ADR 0005) and the report library.
+        exclude: ^data/(sections\.parquet|library/)
   # Local hooks run the project's own ruff, so the hooks, scripts/check.sh and CI
   # all use the one version pinned in uv.lock. --force-exclude makes ruff honor the
   # config's excludes for the files pre-commit names on the command line.

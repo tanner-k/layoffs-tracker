@@ -23,17 +23,21 @@ flowchart LR
 ### `src/layoffs_tracker/`
 One CLI, `layoffs-tracker <step> --work DIR`, a subcommand per DAG task. `sec.py` searches
 and extracts Item 2.05 filings; `jev/` labels new ones (AI question only); `warn.py` builds the
-national WARN series; `metrics.py` writes `latest.json`; `publish.py` merges and pushes;
+national WARN series; `metrics.py` writes `latest.json`; `sections.py` stores filing text and quotes;
+`library/` builds the company, month and topic reports the site renders and searches;
+`publish.py` merges and pushes;
 `seed.py` rebuilds the paper's history.
 
 ### `dags/`
-`layoffs_monthly`: six KubernetesPodOperator tasks, 09:00 America/Denver on the 3rd.
+`layoffs_monthly`: seven KubernetesPodOperator tasks, 09:00 America/Denver on the 3rd.
 
 ### `infra/`
 Helm values (chart 1.22.0, Airflow 3.2.2), the namespace and volume, and the server runbook.
 
 ### `data/`
 `filings.parquet` (paper rows frozen through Sep 2026, Jev rows after) and `latest.json`.
+`sections.parquet` holds filing text and verbatim quotes for the report library
+([ADR 0005](./decisions/0005-store-filing-text-for-quotes.md)).
 
 ## Decisions
 See [`./decisions/`](./decisions/) for the running ADR log.
