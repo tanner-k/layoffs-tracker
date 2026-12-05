@@ -77,7 +77,7 @@ def test_secrets_reach_only_the_steps_that_need_them(dag: Any) -> None:
         "label": ["SEC_USER_AGENT", "TYPESAFE_API_KEY"],
         "fetch_warn": [],
         "build_metrics": [],
-        "build_library": ["SEC_USER_AGENT"],  # cache misses only
+        "build_library": ["SEC_USER_AGENT", "TYPESAFE_API_KEY"],  # cache misses; Jev quotes
         "publish": [],
     }
     assert all(not t.env_from for t in dag.tasks)

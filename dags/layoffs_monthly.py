@@ -155,6 +155,6 @@ with DAG(
         >> step("label", secrets=("SEC_USER_AGENT", "TYPESAFE_API_KEY"))
         >> step("fetch-warn")
         >> step("build-metrics", "--run-month", RUN_MONTH)
-        >> step("build-library", secrets=("SEC_USER_AGENT",))
+        >> step("build-library", secrets=("SEC_USER_AGENT", "TYPESAFE_API_KEY"))
         >> step("publish", git=True)
     )

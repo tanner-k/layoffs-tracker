@@ -22,21 +22,43 @@ def ai_answer(**probs: float) -> dict[str, Any]:
     return {"type": "choice", "choice": top, "probabilities": full, "confidence": full[top]}
 
 
-class FakeTransport:
-    """Answers every AI question locally. `by_adsh` sets one filing's probabilities."""
+def choice_answer(criteria: dict[str, str], probs: dict[str, float]) -> dict[str, Any]:
+    """A valid Jev choice answer; options not in `probs` share what is left."""
+    rest = [c for c in criteria if c not in probs]
+    share = max(0.0, 1 - sum(probs.values())) / len(rest) if rest else 0.0
+    full = {c: share for c in rest} | probs
+    top = max(full, key=full.__getitem__)
+    return {"type": "choice", "choice": top, "probabilities": full, "confidence": full[top]}
 
-    def __init__(self, by_adsh: dict[str, dict[str, float]] | None = None) -> None:
+
+class FakeTransport:
+    """Answers every question locally. `by_adsh` sets one filing's AI-role probabilities;
+    `evidence` sets the sentence Jev picks, by id (at 0.9) or as probabilities
+    (default: the first sentence naming AI, at 0.9)."""
+
+    def __init__(
+        self,
+        by_adsh: dict[str, dict[str, float]] | None = None,
+        evidence: dict[str, str | dict[str, float]] | None = None,
+    ) -> None:
         self.by_adsh = by_adsh or {}
+        self.evidence = evidence or {}
         self.calls = 0
         self.bodies: list[dict[str, Any]] = []
+
+    def answer(self, key: str, question: dict[str, Any]) -> dict[str, Any]:
+        adsh, kind = key.rsplit("_", 1)
+        if kind != "evidence":
+            return ai_answer(**self.by_adsh.get(adsh, {"ai_does_work": 0.9}))
+        criteria = question["criteria"]
+        naming_ai = [c for c, d in criteria.items() if " AI " in f" {d} "]
+        pick = self.evidence.get(adsh, [*naming_ai, "none"][0])
+        return choice_answer(criteria, pick if isinstance(pick, dict) else {pick: 0.9})
 
     def __call__(self, body: dict[str, Any]) -> Any:
         self.calls += 1
         self.bodies.append(body)
-        answers = {
-            key: ai_answer(**self.by_adsh.get(key.rsplit("_", 1)[0], {"ai_does_work": 0.9}))
-            for key in body["questions"]
-        }
+        answers = {key: self.answer(key, q) for key, q in body["questions"].items()}
         n = len(answers)
         usage = {"input_tokens": 100 * n, "output_tokens": 5 * n}
         return {"model": MODEL, "answers": answers, "usage": usage}

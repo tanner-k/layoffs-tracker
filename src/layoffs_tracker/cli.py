@@ -18,6 +18,7 @@ from typing import Any
 import polars as pl
 
 from layoffs_tracker.jev.api import MODEL, Transport, http_transport, load_api_key
+from layoffs_tracker.jev.evidence import pick_quotes
 from layoffs_tracker.jev.label import MAX_CALLS, CallCapExceeded, label_new
 from layoffs_tracker.library.reports import LIBRARY_DIR, build_library
 from layoffs_tracker.metrics import build_latest
@@ -66,6 +67,7 @@ def latest_file(work: Path) -> Path:
 
 
 NEW, LABELED = "new_filings.parquet", "labeled.parquet"
+LOCAL_JEV_CACHE = Path(".jev_cache")  # build-library --local; git-ignored
 NOTICES, KADOA_SHA = "warn_notices.parquet", "kadoa_sha.txt"
 
 
@@ -191,10 +193,12 @@ def cmd_backfill_text(a: argparse.Namespace) -> None:
 
 
 def cmd_build_library(a: argparse.Namespace) -> None:
-    """Add new filings' text to sections.parquet, then rebuild the report library.
+    """Add new filings' text to sections.parquet, ask Jev for quotes, rebuild the library.
 
     --work: the pipeline's checkout; new filings come from the fetch-sec step, and their
     text from the SEC cache (SEC_USER_AGENT covers cache misses). --local: ./data as is.
+    Either way, Jev picks the quote for shown filings that only have keyword quotes (ADR 0006);
+    TYPESAFE_API_KEY is needed only when there are any.
     """
     data = FILINGS_PATH.parent if a.local else repo(a.work) / "data"
     sections_path = data / SECTIONS_PATH.name
@@ -203,15 +207,19 @@ def cmd_build_library(a: argparse.Namespace) -> None:
         if sections_path.exists()
         else pl.DataFrame(schema=SECTIONS_SCHEMA)
     )
-    if not a.local and (a.work / NEW).exists():
+    merged = not a.local and (a.work / NEW).exists()
+    if merged:
         listings = listings_from(pl.read_parquet(a.work / NEW))
-        new = build_sections(listings, make_fetcher(a.work), {})
-        sections = merge_sections(sections, new)
-        write_sections(sections, sections_path)
+        sections = merge_sections(sections, build_sections(listings, make_fetcher(a.work), {}))
+    filings = pl.read_parquet(data / FILINGS_PATH.name)
+    cache = LOCAL_JEV_CACHE if a.local else a.work / "jev_cache"
+    picked = pick_quotes(sections, filings, make_transport, cache, a.max_calls)
+    if merged or not picked.equals(sections):
+        write_sections(picked, sections_path)
     out = a.out or data / LIBRARY_DIR.name
     n = build_library(
-        pl.read_parquet(data / FILINGS_PATH.name),
-        sections,
+        filings,
+        picked,
         json.loads((data / "latest.json").read_text()),
         out,
     )
@@ -262,6 +270,7 @@ def parser() -> argparse.ArgumentParser:
     where.add_argument("--work", type=Path, help="shared work directory (the DAG step)")
     where.add_argument("--local", action="store_true", help="build from ./data")
     p.add_argument("--out", type=Path, default=None, help="default: data/library")
+    p.add_argument("--max-calls", type=int, default=MAX_CALLS, help="live Jev requests")
     return ap
 
 

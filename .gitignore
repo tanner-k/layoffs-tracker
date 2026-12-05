@@ -43,3 +43,6 @@ __pycache__/
 worker/node_modules
 worker/.wrangler
 worker/.dev.vars
+
+# Jev cache for build-library --local
+.jev_cache/

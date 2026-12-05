@@ -11,7 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, fields
 from datetime import date
 from pathlib import Path
@@ -152,32 +152,39 @@ def item(unit: Unit) -> dict[str, Any]:
     return {"company": unit.company, "filed": unit.filed, "ai_sentences": list(unit.ai_sentences)}
 
 
-def make_body(group: Sequence[Unit]) -> dict[str, Any]:
+Ask = Callable[[Unit], tuple[str, dict[str, Any]]]  # unit -> (answer key, question)
+
+
+def ai_question(unit: Unit) -> tuple[str, dict[str, Any]]:
+    return f"{unit.adsh}_ai", question(unit.adsh)
+
+
+def make_body(group: Sequence[Unit], ask: Ask = ai_question) -> dict[str, Any]:
     return {
         "model": MODEL,
         "state": {"items": {u.adsh: item(u) for u in group}},
-        "questions": {f"{u.adsh}_ai": question(u.adsh) for u in group},
+        "questions": dict(ask(u) for u in group),
     }
 
 
-def pack(units: Sequence[Unit]) -> list[dict[str, Any]]:
+def pack(units: Sequence[Unit], ask: Ask = ai_question) -> list[dict[str, Any]]:
     """Pack units into request bodies: <= 32 questions, < 500 KB, <= 30,000 state characters."""
     bodies: list[dict[str, Any]] = []
     group: list[Unit] = []
     size = chars = 0
     for u in units:
         u_chars = len(encode(item(u)))
-        u_size = u_chars + len(encode(question(u.adsh)))
+        u_size = u_chars + len(encode(ask(u)[1]))
         if group and (
             len(group) + 1 > MAX_QUESTIONS
             or size + u_size > MAX_BODY_BYTES - PACK_HEADROOM_BYTES
             or chars + u_chars > MAX_STATE_CHARS
         ):
-            bodies.append(make_body(group))
+            bodies.append(make_body(group, ask))
             group, size, chars = [], 0, 0
         group.append(u)
         size, chars = size + u_size, chars + u_chars
-    return [*bodies, make_body(group)] if group else bodies
+    return [*bodies, make_body(group, ask)] if group else bodies
 
 
 # --- cached batch runner ---------------------------------------------------------------

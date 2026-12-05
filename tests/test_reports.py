@@ -21,9 +21,27 @@ from layoffs_tracker.library.reports import (
     write_reports,
 )
 from layoffs_tracker.schema import FILINGS_SCHEMA
-from layoffs_tracker.sections import SECTIONS_SCHEMA, is_verbatim, section_row
+from layoffs_tracker.sections import (
+    JEV_NONE,
+    JEV_PICK,
+    KEYWORD,
+    PAPER,
+    SECTIONS_SCHEMA,
+    is_verbatim,
+    section_row,
+)
 
 CIK = "0000012345"
+
+
+def section(adsh: str, source: str, quotes: list[str]) -> dict[str, Any]:
+    return {
+        "adsh": adsh,
+        "item_205_text": " ".join(quotes),
+        "ex99_text": "",
+        "quotes": quotes,
+        "quote_source": source,
+    }
 
 
 def filing(
@@ -101,11 +119,38 @@ def test_quotes_only_for_cited_or_unresolved_filings() -> None:
         filing("unresolved-adsh", "Acme", date(2026, 10, 2), None),
         filing("not-adsh", "Acme", date(2025, 3, 2), False),
     ]
-    texts: dict[str, tuple[str, str] | None] = {
-        a: (f"AI will help {a}.", "") for a in ("cited-adsh", "unresolved-adsh", "not-adsh")
-    }
-    cited = {c.adsh for c in company_reports(*frames(rows, texts))[0].citations}
-    assert cited == {"cited-adsh", "unresolved-adsh"}
+    sections = pl.DataFrame(
+        [
+            section(a, JEV_PICK, [f"AI will help {a}."])
+            for a in ("cited-adsh", "unresolved-adsh", "not-adsh")
+        ],
+        schema=SECTIONS_SCHEMA,
+    )
+    report = company_reports(pl.DataFrame(rows, schema=FILINGS_SCHEMA), sections)[0]
+    assert {c.adsh for c in report.citations} == {"cited-adsh", "unresolved-adsh"}
+
+
+def test_quotes_name_their_source_and_keyword_quotes_stay_hidden() -> None:
+    months = {"p": 3, "j": 4, "k": 5, "n": 6}
+    rows = [filing(a, "Acme", date(2026, m, 2), True, "ai_does_work") for a, m in months.items()]
+    sections = pl.DataFrame(
+        [
+            section("p", PAPER, ["AI does p."]),
+            section("j", JEV_PICK, ["AI does j."]),
+            section("k", KEYWORD, ["AI does k."]),
+            section("n", JEV_NONE, []),
+        ],
+        schema=SECTIONS_SCHEMA,
+    )
+    r = company_reports(pl.DataFrame(rows, schema=FILINGS_SCHEMA), sections)[0]
+    assert [(c.adsh, c.source) for c in r.citations] == [("p", PAPER), ("j", JEV_PICK)]
+    assert "**Acme, March 2026** (quote checked in the paper's audit):\n> AI does p." in r.body_md
+    assert "**Acme, April 2026** (quote picked by Jev):\n> AI does j." in r.body_md
+    assert "AI does k." not in r.body_md
+    assert (
+        "**Acme, June 2026:** Jev did not find a sentence that clearly ties AI to this layoff."
+        in (r.body_md)
+    )
 
 
 def test_company_without_text_has_facts_and_no_quotes() -> None:

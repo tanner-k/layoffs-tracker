@@ -21,8 +21,11 @@ SECTIONS_SCHEMA: dict[str, pl.DataType] = {
     "item_205_text": pl.Utf8(),
     "ex99_text": pl.Utf8(),
     "quotes": pl.List(pl.Utf8()),
-    "quote_source": pl.Utf8(),  # "paper_evidence", "ai_sentences" or "none"
+    "quote_source": pl.Utf8(),  # one of the sources below
 }
+# Where a row's quotes came from. Reports show only PAPER and JEV_PICK quotes (ADR 0006).
+PAPER, KEYWORD, NO_QUOTE = "paper_evidence", "ai_sentences", "none"
+JEV_PICK, JEV_NONE = "jev_evidence", "jev_none"  # Jev's pick, or Jev found no such sentence
 MAX_QUOTES = 3
 # Safe-harbor boilerplate names AI as a risk, not as a reason; never quote it.
 BOILERPLATE = re.compile(
@@ -72,10 +75,10 @@ def section_row(
     """One sections row; the paper's quote only when it is verbatim in the fetched text."""
     item, ex99 = texts or ("", "")
     if texts is not None and evidence and is_verbatim(evidence, item, ex99):
-        quotes, source = [evidence], "paper_evidence"
+        quotes, source = [evidence], PAPER
     else:
         quotes = ai_sentences(item, ex99)
-        source = "ai_sentences" if quotes else "none"
+        source = KEYWORD if quotes else NO_QUOTE
     return {
         "adsh": adsh,
         "item_205_text": item,

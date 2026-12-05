@@ -1,6 +1,7 @@
 """Company, month and topic reports for the ask box (design §1-2).
 
-Labels come from `filings.parquet` only (ADR 0004); quotes from `sections.parquet` (ADR 0005).
+Labels come from `filings.parquet` only (ADR 0004); quotes from `sections.parquet` (ADR 0005),
+shown only when the paper's audit checked them or Jev picked them (ADR 0006).
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ import polars as pl
 
 from layoffs_tracker.months import METHOD_SWITCH, month_end, parse_month
 from layoffs_tracker.sec import ARCHIVE_URL
+from layoffs_tracker.sections import JEV_NONE, JEV_PICK, NO_QUOTE, PAPER
 
 MAX_SUMMARY_WORDS = 60
 LIBRARY_DIR = Path("data/library")
@@ -29,14 +31,18 @@ ROLE_WORDS: dict[str, str] = {
 }
 FORM = "8-K Item 2.05"
 METHOD_WORDS = {"paper_audited": "paper audit", "jev": "Jev"}
+QUOTE_WORDS = {PAPER: "checked in the paper's audit", JEV_PICK: "picked by Jev"}  # shown
+NO_SENTENCE = "Jev did not find a sentence that clearly ties AI to this layoff."
 
 Row = Mapping[str, Any]
+Quotes = Mapping[str, tuple[str, list[str]]]  # adsh -> (quote source, quotes)
 
 
 @dataclass(frozen=True)
 class Citation:
     adsh: str
     quote: str
+    source: str  # a QUOTE_WORDS key
 
 
 @dataclass(frozen=True)
@@ -84,17 +90,27 @@ def fit(head: str, items: Sequence[str], tail: str = ".", sep: str = "; ") -> st
 
 
 # --- shared pieces -------------------------------------------------------------------
-def quotes_by_adsh(sections: pl.DataFrame) -> dict[str, list[str]]:
-    return {r["adsh"]: list(r["quotes"]) for r in sections.iter_rows(named=True)}
+def quotes_by_adsh(sections: pl.DataFrame) -> dict[str, tuple[str, list[str]]]:
+    return {
+        r["adsh"]: (r["quote_source"], list(r["quotes"])) for r in sections.iter_rows(named=True)
+    }
 
 
-def citations(rows: Iterable[Row], quotes: Mapping[str, list[str]]) -> tuple[Citation, ...]:
-    """Quotes for filings that cited AI or are unresolved; never for not-cited filings."""
+def quote_source(r: Row, quotes: Quotes) -> str:
+    """Where a shown filing's quotes came from; NO_QUOTE for not-cited or missing filings."""
+    if r["ai_reason"] is False:
+        return NO_QUOTE
+    return quotes.get(r["adsh"], (NO_QUOTE, []))[0]
+
+
+def citations(rows: Iterable[Row], quotes: Quotes) -> tuple[Citation, ...]:
+    """The paper's checked quote or Jev's pick, for filings that cited AI or are unresolved.
+    Keyword quotes are never shown, and not-cited filings never get quotes."""
     return tuple(
-        Citation(r["adsh"], q)
+        Citation(r["adsh"], q, source)
         for r in rows
-        if r["ai_reason"] is not False
-        for q in quotes.get(r["adsh"], [])
+        if (source := quote_source(r, quotes)) in QUOTE_WORDS
+        for q in quotes[r["adsh"]][1]
     )
 
 
@@ -118,18 +134,21 @@ def filing_table(rows: Sequence[Row], with_company: bool) -> list[str]:
     return lines
 
 
-def quote_blocks(rows: Sequence[Row], quotes: Mapping[str, list[str]]) -> list[str]:
+def quote_blocks(rows: Sequence[Row], quotes: Quotes) -> list[str]:
     out: list[str] = []
     for r in rows:
+        head = f"**{r['company']}, {month_words(r['file_date'])}"
         cited = citations([r], quotes)
         if cited:
-            out += ["", f"**{r['company']}, {month_words(r['file_date'])}:**"]
+            out += ["", f"{head}** (quote {QUOTE_WORDS[cited[0].source]}):"]
             out += [f"> {c.quote}" for c in cited]
+        elif quote_source(r, quotes) == JEV_NONE:
+            out += ["", f"{head}:** {NO_SENTENCE}"]
     return out
 
 
 # --- company reports -----------------------------------------------------------------
-def company_report(cik: str, rows: Sequence[Row], quotes: Mapping[str, list[str]]) -> Report:
+def company_report(cik: str, rows: Sequence[Row], quotes: Quotes) -> Report:
     title = rows[-1]["company"]
     old = [n for n in dict.fromkeys(r["company"] for r in rows) if n != title]
     also = f" (also filed as {', '.join(old)})" if old else ""
@@ -171,7 +190,7 @@ def warn_line(warn: Row | None) -> str:
 
 
 def month_report(
-    start: date, rows: Sequence[Row], quotes: Mapping[str, list[str]], warn: Row | None = None
+    start: date, rows: Sequence[Row], quotes: Quotes, warn: Row | None = None
 ) -> Report:
     title = month_words(start)
     cited = [r for r in rows if r["ai_reason"]]

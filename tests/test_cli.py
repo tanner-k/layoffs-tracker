@@ -95,7 +95,9 @@ def test_pipeline_publishes_once_and_reruns_are_no_ops(pipeline: tuple[Path, Pat
     data = work / "repo" / "data"
     sections = pl.read_parquet(data / "sections.parquet")
     assert sections["adsh"].to_list() == ["a-1", "a-2"]
-    assert sections.filter(pl.col("adsh") == "a-1")["quote_source"].item() == "ai_sentences"
+    a1 = sections.filter(pl.col("adsh") == "a-1")
+    assert a1["quote_source"].item() == "jev_evidence"  # Jev's pick replaced the keyword quotes
+    assert any("AI tools take over" in q for q in a1["quotes"].item())
     reports = (data / "library" / "reports.jsonl").read_text().splitlines()
     assert any(json.loads(line)["id"] == "company:0000012345" for line in reports)
     assert [f.name for f in (data / "library").iterdir()] == ["reports.jsonl"]
