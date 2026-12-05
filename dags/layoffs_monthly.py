@@ -1,4 +1,4 @@
-"""Monthly AI-layoffs tracker: six pod tasks, one per `layoffs-tracker` step.
+"""Monthly AI-layoffs tracker: seven pod tasks, one per `layoffs-tracker` step.
 
 Runs at 09:00 America/Denver on the 3rd of each month for the month before. Each task is a
 pod from the tracker image sharing the `layoffs-work` volume; Airflow only schedules.
@@ -94,7 +94,7 @@ def on_task_failure(context: Mapping[str, Any]) -> None:
 def on_run_success(context: Mapping[str, Any]) -> None:
     notify(
         f"Layoffs tracker: {data_month(context)} done",
-        "All six steps succeeded. The portfolio page picks it up at Monday's rebuild.",
+        "All seven steps succeeded. The portfolio page picks it up at Monday's rebuild.",
         priority=2,
         tags="white_check_mark",
     )
@@ -155,5 +155,6 @@ with DAG(
         >> step("label", secrets=("SEC_USER_AGENT", "TYPESAFE_API_KEY"))
         >> step("fetch-warn")
         >> step("build-metrics", "--run-month", RUN_MONTH)
+        >> step("build-library", secrets=("SEC_USER_AGENT", "TYPESAFE_API_KEY"))
         >> step("publish", git=True)
     )

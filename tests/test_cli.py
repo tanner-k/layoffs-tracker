@@ -9,12 +9,22 @@ import pytest
 from layoffs_tracker import cli
 from layoffs_tracker.cli import main
 from layoffs_tracker.months import METHOD_SWITCH
+from layoffs_tracker.seed import write_seed
 from tests.fakes import FakeFetcher, FakeTransport, hit
 from tests.gitrepo import commit_count, make_origin
 from tests.test_label import filing_doc
 from tests.test_warn import fixture_notices
 
-STEPS = ("checkout", "fetch-sec", "label", "fetch-warn", "build-metrics", "publish", "seed")
+STEPS = (
+    "checkout",
+    "fetch-sec",
+    "label",
+    "fetch-warn",
+    "build-metrics",
+    "build-library",
+    "publish",
+    "seed",
+)
 SHA = "c" * 40
 
 
@@ -35,7 +45,9 @@ def test_seed_writes_the_history(tmp_path: Path) -> None:
 @pytest.fixture
 def pipeline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
     """A local 'origin' holding the seed, and fakes for SEC, Jev and Kadoa."""
-    seed = Path("data/filings.parquet").read_bytes()
+    # The frozen paper history, not data/filings.parquet, which gains real months each run.
+    write_seed(tmp_path / "seed.parquet")
+    seed = (tmp_path / "seed.parquet").read_bytes()
     bare = make_origin(tmp_path, {"data/filings.parquet": seed})
     docs = {"a-1": "We will cut 300 employees as AI tools take over.", "a-2": "We cut 40 jobs."}
     hits = [hit("a-1", "2026-10-02"), hit("a-2", "2026-10-09")]
@@ -65,6 +77,7 @@ def run_month(bare: Path, work: Path, month: str) -> None:
     main(["label", *w])
     main(["fetch-warn", *w])
     main(["build-metrics", *w, "--run-month", month])
+    main(["build-library", *w])
     main(["publish", *w])
 
 
@@ -79,11 +92,22 @@ def test_pipeline_publishes_once_and_reruns_are_no_ops(pipeline: tuple[Path, Pat
     assert oct_rows["adsh"].to_list() == ["a-1", "a-2"]
     assert oct_rows["ai_reason"].to_list() == [True, False]
     assert filings.height == 2219
+    data = work / "repo" / "data"
+    sections = pl.read_parquet(data / "sections.parquet")
+    assert sections["adsh"].to_list() == ["a-1", "a-2"]
+    a1 = sections.filter(pl.col("adsh") == "a-1")
+    assert a1["quote_source"].item() == "jev_evidence"  # Jev's pick replaced the keyword quotes
+    assert any("AI tools take over" in q for q in a1["quotes"].item())
+    reports = (data / "library" / "reports.jsonl").read_text().splitlines()
+    assert any(json.loads(line)["id"] == "company:0000012345" for line in reports)
+    assert [f.name for f in (data / "library").iterdir()] == ["reports.jsonl"]
+    library = {f.name: f.read_bytes() for f in (data / "library").iterdir()}
 
     run_month(bare, work, "2026-10")  # an Airflow retry or a catch-up overlap
     assert commit_count(bare) == 2
     again = pl.read_parquet(work / "repo" / "data" / "filings.parquet")
     assert again.equals(filings)
+    assert {f.name: f.read_bytes() for f in (data / "library").iterdir()} == library
 
 
 def test_rerunning_an_older_month_keeps_data_through(pipeline: tuple[Path, Path]) -> None:

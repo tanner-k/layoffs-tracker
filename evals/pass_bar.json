@@ -1,0 +1,12 @@
+{
+  "wrong_report_max": 0.05,
+  "in_scope_answer_min": 0.7,
+  "out_of_scope_shown_max": 0.1,
+  "hard": [
+    "wrong_report_max",
+    "out_of_scope_shown_max"
+  ],
+  "questions_sha256": "480717367353895e58aef1aaa22063d6ea3e47fa2a11a6c65e8322ce368e896e",
+  "approved_by": "Tanner",
+  "approved_on": "2026-12-02"
+}

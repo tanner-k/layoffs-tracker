@@ -54,10 +54,11 @@ numbers are the paper's audited labels; from October 2026, Jev labels new filing
 storageguy (k3s, one node)
   Airflow 3 (Helm chart, LocalExecutor): scheduler, api-server, dag-processor, Postgres
     DAG layoffs_monthly, 09:00 America/Denver on the 3rd, for the month before
-      checkout -> fetch_sec -> label -> fetch_warn -> build_metrics -> publish
+      checkout -> fetch_sec -> label -> fetch_warn -> build_metrics -> build_library -> publish
       each task = a KubernetesPodOperator pod of ghcr.io/tanner-k/layoffs-tracker:main
       sharing the layoffs-work volume
-                         | git push (deploy key): data/filings.parquet, data/latest.json
+                         | git push (deploy key): data/filings.parquet, data/latest.json,
+                         |   data/sections.parquet, data/library/reports.jsonl (pages the site searches)
                          v
   github.com/tanner-k/layoffs-tracker  ->  portfolio build fetches latest.json weekly
 ```
@@ -121,6 +122,7 @@ uv run layoffs-tracker fetch-sec --work $W --run-month 2026-10
 uv run layoffs-tracker label --work $W            # at most 100 Jev calls, else it fails
 uv run layoffs-tracker fetch-warn --work $W
 uv run layoffs-tracker build-metrics --work $W --run-month 2026-10
+uv run layoffs-tracker build-library --work $W
 ```
 
 `publish` commits and pushes `data/`; leave it to the cluster.
