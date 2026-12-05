@@ -12,8 +12,17 @@ secret:
 airflowVersion: "3.2.2"
 defaultAirflowTag: "3.2.2"
 
+# Static keys from the airflow-static-keys Secret (infra/README.md step 3). Without them the
+# chart makes new ones on every upgrade, restarting every component and signing you out.
+apiSecretKeySecretName: airflow-static-keys  # key: api-secret-key
+jwtSecretName: airflow-static-keys           # key: jwt-secret
+
+# storageguy is slow: an `airflow` CLI call (the liveness check) takes 20-60s under load,
+# and the API server needs about 2 minutes to start. The chart's defaults (20s, 1 minute)
+# kill healthy pods in a restart loop.
 scheduler:
   replicas: 1
+  livenessProbe: {timeoutSeconds: 60}
   resources:
     requests: {cpu: 200m, memory: 512Mi}
     limits: {cpu: "1", memory: 1Gi}
@@ -24,17 +33,20 @@ scheduler:
 
 apiServer:
   replicas: 1
+  startupProbe: {failureThreshold: 36}  # 6 minutes to start
   resources:
     requests: {cpu: 100m, memory: 384Mi}
     limits: {cpu: "1", memory: 768Mi}
   service:
-    type: ClusterIP  # never exposed; reach it with kubectl port-forward
+    type: ClusterIP  # never exposed; served on the tailnet by `tailscale serve`
 
 dagProcessor:
   enabled: true
+  # The liveness check runs inside this container: at 500m CPU it timed out even at 60s.
+  livenessProbe: {timeoutSeconds: 60}
   resources:
     requests: {cpu: 50m, memory: 256Mi}
-    limits: {cpu: 500m, memory: 512Mi}
+    limits: {cpu: "1", memory: 512Mi}
   logGroomerSidecar:
     resources:
       requests: {cpu: 10m, memory: 32Mi}
