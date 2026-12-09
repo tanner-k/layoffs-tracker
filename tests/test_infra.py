@@ -65,3 +65,11 @@ def test_alert_url_reaches_every_airflow_container(v: Any) -> None:
         "secretName": "layoffs-alerts",
         "secretKey": "url",
     } in v["secret"]
+
+
+def test_postgres_is_the_only_container_without_apparmor(v: Any) -> None:
+    # Since storageguy's 2026-12-08 reboot, AppArmor denies Postgres's signal to its own
+    # checkpointer, so Postgres exits after every crash recovery. Only Postgres is exempted.
+    ctx = v["postgresql"]["primary"]["containerSecurityContext"]
+    assert ctx["appArmorProfile"] == {"type": "Unconfined"}
+    assert "appArmorProfile" not in str({k: x for k, x in v.items() if k != "postgresql"})

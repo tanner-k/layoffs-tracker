@@ -77,6 +77,11 @@ postgresql:
       limits: {memory: 384Mi}
     persistence:
       size: 2Gi
+    # Since storageguy's 2026-12-08 reboot, AppArmor denies Postgres's signal to its own
+    # checkpointer, so Postgres exits after every crash recovery. Exempt this container only;
+    # it stays non-root with no capabilities and the default seccomp profile.
+    containerSecurityContext:
+      appArmorProfile: {type: Unconfined}
 
 dags:
   gitSync:
