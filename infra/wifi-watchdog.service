@@ -1,0 +1,6 @@
+[Unit]
+Description=Restart Wi-Fi, then reboot, when storageguy stays offline
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/wifi-watchdog

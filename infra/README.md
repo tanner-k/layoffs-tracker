@@ -40,6 +40,31 @@ k3s's bundled `kubectl` reads the root-only `/etc/rancher/k3s/k3s.yaml` unless `
 set, hence the export. k3s brings its own containerd, local-path storage and metrics-server; the existing Docker is
 untouched.
 
+## 1a. Keep Wi-Fi up (Tanner, sudo)
+
+storageguy has only Wi-Fi. Twice (2026-12-03 for 5 days, 2026-12-09 for 10 hours) it switched
+between the mesh access points, reconnected, and then passed no traffic until a reboot. Pin it
+to one access point, and install a watchdog that restarts Wi-Fi after about 6 minutes offline and
+reboots after about 10 (never in the first hour after boot).
+
+Pin. Run these at storageguy's keyboard: applying restarts Wi-Fi, which can drop an SSH session.
+
+```bash
+journalctl -b | grep -oE 'associate with [0-9a-f:]{17}' | tail -1   # the access point picked at boot
+sudoedit /etc/netplan/00-installer-config.yaml   # under access-points, in your network's entry: bssid: <that address>
+sudo netplan try --timeout 120   # press Enter within 2 minutes to keep it; otherwise it rolls back
+```
+
+Watchdog, from this repo's checkout on storageguy:
+
+```bash
+sudo install -m 755 infra/wifi-watchdog /usr/local/sbin/wifi-watchdog
+sudo install -m 644 infra/wifi-watchdog.service infra/wifi-watchdog.timer /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now wifi-watchdog.timer
+systemctl list-timers wifi-watchdog.timer   # next run within 2 minutes
+journalctl -u wifi-watchdog   # quiet while online; one line per failed check
+```
+
 ## 2. Namespace, work volume, repo checkout
 
 ```bash
