@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# storageguy's Wi-Fi can reconnect after switching access points yet pass no traffic until a
+# reboot (2026-12-03 for 5 days, 2026-12-09 for 10 hours). wifi-watchdog.timer runs this every
+# 2 minutes: after 3 failed checks it restarts Wi-Fi; after 5 it reboots, but never in the first
+# hour after boot. Each failed check logs the route and neighbor table to the journal.
+set -u
+IFACE=${IFACE:-wlp1s0}
+STATE=${STATE:-/run/wifi-watchdog.fails} # /run is cleared at boot
+UPTIME_FILE=${UPTIME_FILE:-/proc/uptime}
+
+online() {
+  ping -c 2 -W 3 -I "$IFACE" 1.1.1.1 >/dev/null 2>&1 ||
+    ping -c 2 -W 3 -I "$IFACE" 9.9.9.9 >/dev/null 2>&1
+}
+
+if online; then
+  rm -f "$STATE"
+  exit 0
+fi
+fails=$(($(cat "$STATE" 2>/dev/null || echo 0) + 1))
+echo "$fails" >"$STATE"
+echo "offline check $fails: route=[$(ip -4 route show default dev "$IFACE")]" \
+  "neigh=[$(ip neigh show dev "$IFACE" | tr '\n' ' ')]"
+uptime_s=$(cut -d. -f1 "$UPTIME_FILE")
+if ((fails == 3)); then
+  echo "restarting Wi-Fi"
+  systemctl restart "netplan-wpa-$IFACE.service" systemd-networkd.service
+elif ((fails >= 5 && uptime_s > 3600)); then
+  echo "rebooting"
+  systemctl reboot
+fi
